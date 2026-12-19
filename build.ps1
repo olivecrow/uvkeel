@@ -13,16 +13,20 @@ Push-Location -LiteralPath $PSScriptRoot
 try {
     $metadata = cargo metadata --locked --format-version 1 --filter-platform $target | ConvertFrom-Json
     if ($LASTEXITCODE) { throw 'Cargo metadata failed.' }
-    cargo clippy --locked --target $target --all-targets -- -D warnings
+    cargo clippy --locked -p uv-tools --target $target --all-targets -- -D warnings
     if ($LASTEXITCODE) { throw 'Clippy failed.' }
-    cargo test --locked --release --target $target
+    cargo test --locked -p uv-tools --release --target $target
     if ($LASTEXITCODE) { throw 'Release tests failed.' }
-    cargo build --locked --release --target $target
+    cargo build --locked -p uv-tools --release --target $target
     if ($LASTEXITCODE) { throw 'Release build failed.' }
 
     $release = Join-Path $metadata.target_directory "$target\release"
     $licenses = @('uv_tools.dll third-party notices', 'The following dependencies are used under the MIT license.')
+    # This helper distributes only the DLL. The separate CLI has its own dependencies.
+    $native = cargo tree --locked --target $target -p uv-tools --prefix none --no-dedupe
+    if ($LASTEXITCODE) { throw 'Cargo dependency listing failed.' }
     foreach ($crate in ($metadata.packages | Sort-Object name)) {
+        if ($native -notcontains "$($crate.name) v$($crate.version)") { continue }
         if (!$crate.source) { continue }
         if ($crate.license -ne 'MIT OR Apache-2.0') { throw "Review license of $($crate.name)." }
         $license = Join-Path (Split-Path $crate.manifest_path) 'LICENSE-MIT'

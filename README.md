@@ -1,12 +1,26 @@
 # UVKeel
 
-**Beta · Rust + C ABI · CPU · MIT**
+**v1.0.0-beta.1 · JSON CLI, Rust and C · CPU · MIT**
 
-[Windows x64 download](https://github.com/olivecrow/uvkeel/releases/tag/v1.0.0-beta.1) · [Integration guide](docs/integration.md) · [Comparison notes](docs/measurements.md)
+[Agent quick start](AGENT.md) · [CLI](docs/cli.md) · [Rust and C](docs/integration.md) · [Comparison notes](docs/measurements.md)
 
-UVKeel turns triangle meshes into UV charts, packs those charts into an atlas and checks the coordinates that will actually be stored. Call it from Rust or pass buffers through the C interface. No editor, graphics device or running service is required.
+UVKeel turns triangle meshes into charts, packs an atlas and checks the stored coordinates. Use one headless executable or call the library. No editor, graphics device or running service is required.
 
 ![The atlas example packs twelve panels into a 512 by 512 tile and checks the result after rounding.](docs/atlas.svg)
+
+## Run a two-island job
+
+Download the [Windows x64 ZIP](https://github.com/olivecrow/uvkeel/releases/download/v1.0.0-beta.1/UVKeel-v1.0.0-beta.1-windows-x86_64.zip) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/olivecrow/uvkeel/releases/download/v1.0.0-beta.1/SHA256SUMS.txt). Extract into a new folder. In PowerShell from that folder, run
+
+```powershell
+.\uvkeel.exe describe --json
+.\uvkeel.exe pack --request examples/agent/pack.json --json
+.\uvkeel.exe check --request examples/agent/check.json --json
+```
+
+Expect `passed: true` on two triangles with 4 px padding. Files are under `examples/agent/out/`. To repeat, copy the [three inputs](examples/agent/) into a fresh directory. See the [agent quick start](AGENT.md) for checking your own OBJ.
+
+For source builds, use Rust 1.94.1 or newer and `cargo build --locked --release -p uvkeel`. Use the executable in `target/release`. Add its directory to PATH for commands written as `uvkeel`. Compare `release_tag` in discovery to identify a packaged beta. The CLI version, native ABI and job interface have independent versions.
 
 ## Try the atlas example
 
@@ -46,14 +60,15 @@ uv-tools = { path = "../uvkeel" }
 glam = "0.30"
 ```
 
-**C or C++ on Windows x64** — Extract the release, open an x64 MSVC developer prompt in its root and run
+**C or C++ on Windows x64** — The ZIP includes `uv_tools.dll` and `uv_tools.dll.lib` at its root. To rebuild from source and test the ABI, open an x64 MSVC developer prompt at the repository root and run
 
 ```bat
-cl /nologo /Iinclude examples\validate.c uv_tools.dll.lib
-validate.exe
+cargo build --locked --release -p uv-tools
+cl /nologo /Iinclude examples\validate.c target\release\uv_tools.dll.lib /Fotarget\release\validate.obj /Fetarget\release\validate.exe
+target\release\validate.exe
 ```
 
-Expect `UVKeel ABI 0x00010002, triangle check 0`. The [header](include/uv_tools.h) and [caller](examples/validate.c) use the existing `uv_tools.dll` ABI. The download is a library. Hosts supply mesh data and own file import and export.
+Expect `UVKeel ABI 0x00010002, triangle check 0`. The [header](include/uv_tools.h) and [caller](examples/validate.c) use the existing `uv_tools.dll` ABI. Library hosts supply mesh buffers.
 
 ## Measurements
 
@@ -63,6 +78,6 @@ In a [historical comparison](docs/measurements.md), an earlier Rust packer achie
 
 - One packing request targets a single rectangular atlas. Choose a separate policy for deliberately stacked or tiled UVs.
 - Up to 500,000 triangles and 65,536 packing charts per request. Search budgets affect the solution and elapsed time.
-- The published native package targets Windows x86-64 MSVC. Other platforms have no verified binary in this release.
+- The CLI and DLL were checked on Windows x86-64 MSVC. Other targets are unverified.
 
 [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.txt)
