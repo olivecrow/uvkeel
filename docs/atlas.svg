@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 410" width="1000" height="410" role="img" aria-labelledby="t d">
+<title id="t">UVKeel, atlas example</title><desc id="d">Twelve charts in a 512 pixel square. Validation after storage found no overlaps or margin violations.</desc>
+<defs><pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#26404b" fill="none" stroke-width="1"/></pattern></defs>
+<rect width="1000" height="410" fill="#0e202a" rx="15"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#f3f6f4">
+<text x="52" y="64" fill="#8ae5c6" font-size="16" font-weight="600" letter-spacing="3">UVKEEL   /   ATLAS EXAMPLE</text>
+<text x="48" y="164" font-size="88" font-weight="650" letter-spacing="-3">76.10<tspan font-size="54" fill="#8ae5c6">%</tspan></text>
+<text x="53" y="202" font-size="23" fill="#b7cbd3">Coverage after packing 12 islands</text>
+<path d="M52 237H530" stroke="#36505a"/>
+<g font-size="16" fill="#b7cbd3"><text x="53" y="277">ATLAS</text><text x="224" y="277">PADDING</text><text x="379" y="277">TRIANGLES</text></g>
+<g font-size="26" font-weight="600"><text x="52" y="313">512 × 512</text><text x="224" y="313">4 px</text><text x="379" y="313">24</text></g>
+<circle cx="59" cy="360" r="5" fill="#8ae5c6"/><text x="76" y="366" font-size="18" fill="#ccdedc">Float32 audit passed</text>
+</g>
+<g transform="translate(593 383) scale(.6953125 -.6953125)">
+<rect width="512" height="512" fill="url(#g)" stroke="#c2d5d9" stroke-width="1.5"/>
+<polygon points="4.0040 4.0040 162.9645 4.0040 162.9645 249.6702" fill="#52ccb4" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="4.0040 4.0040 162.9645 249.6702 4.0040 249.6702" fill="#52ccb4" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="4.0040 253.6782 162.9645 253.6782 162.9645 499.3444" fill="#7fe0c9" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="4.0040 253.6782 162.9645 499.3444 4.0040 499.3444" fill="#7fe0c9" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="328.8231 4.0040 328.8231 108.0508 166.9725 108.0508" fill="#9babef" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="328.8231 4.0040 166.9725 108.0508 166.9725 4.0040" fill="#9babef" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="494.6818 4.0040 494.6818 108.0508 332.8311 108.0508" fill="#b8c3f6" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="494.6818 4.0040 332.8311 108.0508 332.8311 4.0040" fill="#b8c3f6" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="166.9725 384.8546 377.9564 384.8546 377.9564 454.2191" fill="#f6ac73" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="166.9725 384.8546 377.9564 454.2191 166.9725 454.2191" fill="#f6ac73" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="236.3370 168.0903 236.3370 379.0742 166.9725 379.0742" fill="#ffd195" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="236.3370 168.0903 166.9725 379.0742 166.9725 168.0903" fill="#ffd195" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="435.7602 112.0589 435.7602 164.0823 166.9725 164.0823" fill="#3eb7bb" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="435.7602 112.0589 166.9725 164.0823 166.9725 112.0589" fill="#3eb7bb" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="439.7682 112.0589 491.7916 112.0589 491.7916 380.8466" fill="#65c1dc" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="439.7682 112.0589 491.7916 380.8466 439.7682 380.8466" fill="#65c1dc" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="381.9644 384.8546 474.4504 384.8546 474.4504 477.3406" fill="#93d5c5" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="381.9644 384.8546 474.4504 477.3406 381.9644 477.3406" fill="#93d5c5" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="240.3450 168.0903 332.8311 168.0903 332.8311 260.5764" fill="#c0e2c1" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="240.3450 168.0903 332.8311 260.5764 240.3450 260.5764" fill="#c0e2c1" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="240.3450 264.5844 298.1488 264.5844 298.1488 380.1920" fill="#b092dc" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="240.3450 264.5844 298.1488 380.1920 240.3450 380.1920" fill="#b092dc" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="302.1568 264.5844 359.9606 264.5844 359.9606 380.1920" fill="#d4b0ef" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+<polygon points="302.1568 264.5844 359.9606 380.1920 302.1568 380.1920" fill="#d4b0ef" stroke="#203640" stroke-width="0.9" stroke-linejoin="round"/>
+</g></svg>
