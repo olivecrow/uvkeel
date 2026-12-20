@@ -128,8 +128,11 @@ const OPS: &[&str] = &[
     "select",
     "vertex_locks",
     "overlay",
+    "align",
 ];
 
+#[path = "agent/align.rs"]
+mod align;
 #[path = "agent/overlay.rs"]
 mod overlay;
 #[path = "agent/revision.rs"]
@@ -246,6 +249,25 @@ fn attachment_preserves_provider_identity_and_rejects_stale_charts() {
     let packed = d.run("pack", &j, 0);
     assert_eq!(packed["artifacts"][1]["kind"], "uv_attachment");
     assert!(d.0.join("packed/layout.svg").exists());
+    assert!(
+        packed["artifacts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|f| f["path"] == "layout.svg")
+    );
+    let mut edit = job(json!({"charts":"packed/charts.json"}));
+    edit["params"] = json!({"offset_px":[1,0]});
+    edit["output_dir"] = json!("aligned");
+    let aligned = d.run("align", &edit, 0);
+    let read =
+        |path: &str| serde_json::from_slice::<Value>(&fs::read(d.0.join(path)).unwrap()).unwrap();
+    let attachment = read("aligned/uv_attachment.json");
+    assert_eq!(attachment["data"], read("aligned/charts.json")["corners"]);
+    assert_eq!(attachment["source_geometry_hash"], source["geometry_hash"]);
+    assert_eq!(attachment["corner_map"], json!([0, 1, 2]));
+    assert_eq!(aligned["artifacts"][1]["kind"], "uv_attachment");
+    let mut confirm = job(json!({"charts":"aligned/charts.json","texture":"tex.png"}));
     let att: Value =
         serde_json::from_slice(&fs::read(d.0.join("packed/uv_attachment.json")).unwrap()).unwrap();
     assert_eq!(att["corner_map"], json!([0, 1, 2]));
@@ -253,6 +275,11 @@ fn attachment_preserves_provider_identity_and_rejects_stale_charts() {
     assert_eq!(att["source_geometry_hash"], source["geometry_hash"]);
     assert_eq!(att["source_topology_hash"], source["topology_hash"]);
     overlay::texture(&d, 128, 128, [7, 44, 19, 255]);
+    confirm["output_dir"] = json!("aligned-preview");
+    assert_eq!(
+        d.run("overlay", &confirm, 0)["result"]["uv_revision"],
+        aligned["result"]["uv_revision"]
+    );
     let mut preview = job(json!({"charts":"packed/charts.json","texture":"tex.png"}));
     preview["output_dir"] = json!("review");
     let overlay = d.run("overlay", &preview, 0);
@@ -329,6 +356,15 @@ fn grouped_round_trip_file_and_stdin_have_matching_artifacts_and_audits() {
     j["output_dir"] = json!("replay");
     d.write("job.json", &j);
     let file = d.call(&["pack", "--request", "job.json", "--json"], "", 0);
+    let files: Vec<_> = file["artifacts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["path"].as_str().unwrap())
+        .collect();
+    assert!(files.contains(&"layout.svg") && files.contains(&"layout.json"));
+    assert_eq!(files.len(), 4);
+    assert!(file.to_string().len() < 1024);
     assert_eq!(file, p);
     for name in [
         "charts.json",

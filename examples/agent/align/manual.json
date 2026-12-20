@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "manual-panels",
+  "inputs": {"mesh":"panels.obj"},
+  "params": {"mapping":"unwrap","mode":"manual","resolution_px":[320,160],"align":"longest_edge","pixels_per_metre":40},
+  "output_dir": "../out/align/manual"
+}

@@ -938,11 +938,15 @@ fn map_cancellation_during_large_call_leaves_all_buffers_untouched() {
         workers: 1,
         ..Default::default()
     };
+    // Exclude thread startup latency from the in-flight cancellation test.
+    let ready = std::sync::Barrier::new(2);
     std::thread::scope(|scope| {
         scope.spawn(|| {
+            ready.wait();
             std::thread::sleep(std::time::Duration::from_millis(5));
             token.store(true, std::sync::atomic::Ordering::Relaxed);
         });
+        ready.wait();
         assert_eq!(unsafe { uv_tools_map(&c, &m, &mut o, &token) }, 2);
     });
     b.unchanged();

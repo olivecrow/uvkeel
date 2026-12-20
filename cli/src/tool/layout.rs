@@ -85,7 +85,12 @@ pub fn group_source(job: &Job) -> Result<GroupSource<'_>> {
         );
     }
     let groups = parse(&data, "inputs.groups")?;
-    validate(&groups, &super::schema::groups(), "inputs.groups")?;
+    let schema = if job.op == "align" {
+        super::schema::alignment_groups()
+    } else {
+        super::schema::groups()
+    };
+    validate(&groups, &schema, "inputs.groups")?;
     Ok(GroupSource {
         field: "inputs.groups",
         values: std::borrow::Cow::Owned(groups),

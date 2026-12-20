@@ -44,7 +44,11 @@ Supply positions in meters, triangle indices, optional per-vertex source and des
 
 [MapOptions](../src/mapping/mod.rs) covers unwrap, plane, coplanar patches (`faces`), box, cylindrical, spherical, strip and edit modes. Use `Topology::new` and `map_topology` when the same mesh is edited repeatedly. Rebuild topology when weld, seam, slot, input scale or normal-threshold decisions change. `map_batch` accepts up to 128 meshes. Indexing is local to each mesh except for the shared active-edge selection, which uses concatenated vertex indices.
 
+Use `mapping::align_charts` on saved corner arrays and sparse chart IDs. Supply −1 for all faces of each untouched chart. Normalized input uses the stored dimensions, local input uses unit dimensions. `mapping::place_charts` translates chart anchors after editing. The CLI adds [file and revision checks](features/align.md). `MapResult.stacked_charts` records matched copies.
+
 ## C buffer reference
+
+The ABI stays at 0x00010002. The older `uv_tools_unwrap` mode accepts 0–2 only. Indexed `uv_tools_map` additionally accepts 3 for manual unwrap. Saved chart jobs remain in the CLI and Rust.
 
 Use native MSVC layout with 8-byte `size_t`, 32-bit integer flags and 64-bit doubles. The caller owns every buffer. Keep contiguous allocations aligned, alive and disjoint during a call. Capacities count scalar elements. Check every status before reading outputs.
 

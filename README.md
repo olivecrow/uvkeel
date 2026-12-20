@@ -85,6 +85,7 @@ A chart is one UV island. An atlas holds the packed islands in one texture. Chec
 | --- | --- | --- |
 | Flatten a 3D mesh | [`unwrap`](docs/features/unwrap.md) | Local charts in corner order. Different charts may overlap. |
 | Project a mesh or reuse its UVs | [`map`](docs/features/map.md) | Normalized UVs and chart IDs. Placement may still be needed. |
+| Move existing charts | [`align`](docs/features/align.md) | [Orient and transform](docs/features/chart_transforms.md) selected islands without repacking. |
 | Find a bad chart | [`quality`](docs/features/quality.md) | Flips, collapse and internal overlap. A matching mesh adds distortion. |
 | Inspect a seam | [`shared`](docs/features/shared.md) | Matching vertices or edges by index, XYZ or UV. No writes. |
 | Limit a later edit | [`select`](docs/features/select.md) | Saved vertices or edges. UVs stay in place. |
@@ -97,7 +98,7 @@ A chart is one UV island. An atlas holds the packed islands in one texture. Chec
 
 [Revise a chart](docs/revisions.md) before packing. [Compare group layouts](docs/cli.md#group-packing) for rows, grain direction or fixed coordinates. [Reuse an atlas](docs/revisions.md#reuse-and-rebake) to limit movement and identify rebake areas.
 
-For indexed geometry, see the [Rust seam example](examples/manual_seam.rs). The [mapping library](docs/integration.md) also supports trim placement and intentional stacking.
+For indexed geometry, see the [Rust seam example](examples/manual_seam.rs). The development CLI and [mapping library](docs/integration.md) support [trim placement](docs/features/trim.md) and [intentional stacking](docs/features/stack.md).
 
 ## Use the library
 

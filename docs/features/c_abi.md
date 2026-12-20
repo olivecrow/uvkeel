@@ -6,4 +6,6 @@ Build the [C example](../../examples/validate.c) with the [header](../../include
 
 Expect `triangle check 0`. The [overlay job](overlay.md) runs in the CLI. It adds no DLL entry points or image dependencies to the C ABI. A successful function call can still report UV violations. See [C buffers and statuses](../integration.md#c-buffer-reference).
 
+The legacy `uv_tools_unwrap` accepts 0 (auto), 1 (seams) and 2 (planar). The indexed `uv_tools_map` supports mode 3 (manual) for unwrap mapping. Both [map](map.md) and [unwrap](unwrap.md) support `mode:"manual"` in the CLI. Saved [align](align.md) jobs need no C extension.
+
 [All features](../usage.md) · [Call the UV algorithms in Rust](rust.md) · [Read per-corner UV coordinates](corner_uvs.md)

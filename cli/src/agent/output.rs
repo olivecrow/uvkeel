@@ -71,9 +71,9 @@ impl Stage {
                     Failure::runtime("MISSING_OUTPUT", "Expected artifact was not written")
                 })?;
             file["kind"] = json!(kind);
-            if compact.len() < 2 {
-                compact.push(json!({"kind":kind,"path":path}))
-            }
+            // Only declared artifacts, never an unbounded directory listing.
+            // The largest job (pack) declares five short fixed names.
+            compact.push(json!({"kind":kind,"path":path}));
         }
         if compact.is_empty() {
             return Err(Failure::runtime("MISSING_OUTPUT", "No artifacts produced"));

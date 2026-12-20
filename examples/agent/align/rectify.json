@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "rectify-panels",
+  "inputs": {"charts":"charts.json","mesh":"panels.obj"},
+  "params": {"charts":[7],"align":"rectify","active_edge":[3,0]},
+  "output_dir": "../out/align/rectify"
+}

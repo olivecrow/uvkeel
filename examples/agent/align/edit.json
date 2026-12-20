@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "edit-panels",
+  "inputs": {"mesh":"panels.obj"},
+  "params": {"mapping":"edit","resolution_px":[320,160],"align":"bounds","offset_px":[4,0]},
+  "output_dir": "../out/align/edit"
+}

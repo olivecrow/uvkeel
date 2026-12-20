@@ -1,0 +1,31 @@
+# Two 1.5 m by 1 m panels and a separate triangular tab. Original indices
+# deliberately differ from the first-encounter order of the UV pairs.
+v 1.5 0 0
+v 1.5 1 0
+v 0 1 0
+v 0 0 0
+v 3 0 0
+v 4.5 0 0
+v 4.5 1 0
+v 3 1 0
+v 6 0 0
+v 7 0 0
+v 6 1 0
+vt 0.0625 0.125
+vt 0.25 0.125
+vt 0.25 0.375
+vt 0.0625 0.375
+vt 0.40625 0.53125
+vt 0.59375 0.53125
+vt 0.59375 0.78125
+vt 0.40625 0.78125
+vt 0.75 0.25
+vt 0.875 0.25
+vt 0.75 0.5
+g panels
+f 4/1 1/2 2/3
+f 4/1 2/3 3/4
+f 5/5 6/6 7/7
+f 5/5 7/7 8/8
+g tab
+f 9/9 10/10 11/11

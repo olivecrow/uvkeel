@@ -8,6 +8,7 @@ Run `uvkeel <op> --request job.json --json`. Substitute `-` for stdin and close 
 | --- | --- | --- |
 | `unwrap` | `inputs.mesh`, optional `params.mode` and `hard_angle_deg` | Local charts in original corner order |
 | `map` | `inputs.mesh`, optional `inputs.seams` and `params.mapping` | Normalized UVs, chart IDs and weld groups. [Choose a method](#choose-a-mapping-method). |
+| [`align`](features/align.md) | Saved charts, optional mesh and pack constraints | Transformed charts with original IDs, order, welds and revision comparison |
 | `quality` | Charts, mesh with UVs, or both in matching corner order | Flips, collapsed faces and overlap per chart. A mesh adds distortion. |
 | `shared` | Mesh with UVs or paired charts and a vertex or edge list | Read-only [matching elements](#vertex-and-edge-selection) and incident faces |
 | `select` | Same seeds, optional `include_shared` | `selection.json` or a read-only preview |
@@ -20,7 +21,7 @@ Run `uvkeel <op> --request job.json --json`. Substitute `-` for stdin and close 
 
 [Run the revision example](revisions.md) to see both read-only audits. Use `quality` before packing and after rounding. It allows separate charts to overlap. Use `check` on the saved atlas for spacing and bounds. A flipped triangle inside the tile can pass `check` and fail `quality`.
 
-Use a fresh `output_dir` for each writing job. Read the relative paths in `artifacts`. Every write includes `keel_result.json`. UV-producing jobs also include `charts.json`. A null `passed` means no verdict. For an audit, require `passed:true`. Exit 3 with `ok:true` means violations were found. `CHECK_INCOMPLETE` exits 1 with no verdict. Inspect the manifest before retrying an interrupted write.
+Use a fresh `output_dir` for each writing job. Read the relative paths in `artifacts`. Each declared file appears as a compact kind and path pair, including layout.svg and changes.json when requested. The manifest lists bytes and full diagnostics. Every write includes `keel_result.json`. UV-producing jobs also include `charts.json`. A null `passed` means no verdict. For an audit, require `passed:true`. Exit 3 with `ok:true` means violations were found. `CHECK_INCOMPLETE` exits 1 with no verdict. Inspect the manifest before retrying an interrupted write.
 
 ## Send a job from PowerShell
 
@@ -94,6 +95,10 @@ On the [flat XY panel](../examples/agent/revision/panel.obj), `mapping:"plane"` 
 `map` reports `self_overlaps` as the number of charts that failed its internal check, including collapsed faces. Run `quality` for the number of overlapping triangle pairs (`overlaps`) and separate collapse and flip counts.
 
 In `map`, pass explicit position pairs in `inputs.seams`. Set `keep_index_seams` for split indices, `split_materials` for material boundaries or `use_input_uv_seams` for stored UV breaks outside manual mode. These flags default to false. The separate `unwrap` job keeps index and material splits by default.
+
+## Edit whole charts
+
+Use [map](features/map.md) with `mapping:"edit"` to start from mesh UVs, or [align](features/align.md) to work directly from saved charts. Both use the same [orientation and transform order](features/chart_transforms.md), [trim](features/trim.md) and [stack matcher](features/stack.md). An existing chart ID list suffices for whole-island work. For example, pass `{"charts":[7],"offset_px":[4,0]}` as params on normalized charts. No element lookup or lock report is required. Unbound OBJ correspondence relies on the caller's original face order. For a saved revision use `params.uv_revision` and, with a mesh, `params.mesh_revision` to catch stale inputs.
 
 ## Vertex and edge selection
 

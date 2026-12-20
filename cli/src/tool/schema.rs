@@ -20,7 +20,10 @@ pub fn describe(doc: &mut Value) {
         "layout_changes",
         "uv_regions",
         "shared_elements",
-        "element_selection"
+        "element_selection",
+        "chart_transforms",
+        "trim",
+        "stack"
     ]);
     doc["formats"] = json!([
         "triangulated_obj",
@@ -63,6 +66,29 @@ pub(super) fn groups() -> Value {
     json!({"type":"array","minItems":1,"maxItems":65536,
         "description":"Unlisted IDs stay free. For check, include inputs.reference_charts and repeat the packing rules.",
         "items":object(fields,&["name","charts"])})
+}
+
+// A saved layout can constrain a translation, but align never creates cells
+// or chooses a packing scale. Use the same subset for group files and inline.
+pub(super) fn alignment_groups() -> Value {
+    let mut schema = groups();
+    schema["description"] = json!(
+        "Existing membership and orientation constraints only. Use pack for new arrangements, spacing and density rules."
+    );
+    let fields = schema["items"]["properties"].as_object_mut().unwrap();
+    fields.retain(|k, _| {
+        matches!(
+            k.as_str(),
+            "name" | "charts" | "layout" | "columns" | "rotation"
+        )
+    });
+    fields.get_mut("layout").unwrap()["description"] = json!(
+        "Pinned members stay fixed. Row, column, grid and preserve require a common translation of every member. Unlisted IDs are free."
+    );
+    fields.get_mut("rotation").unwrap()["description"] = json!(
+        "Free groups default to auto. Quarter allows explicit multiples of 90 degrees. Fixed prevents turns. Restricted groups cannot flip, stack, fit trims or auto-orient. Pinned requires fixed."
+    );
+    schema
 }
 
 pub fn spec(op: &str) -> Spec {
@@ -306,27 +332,96 @@ pub fn spec(op: &str) -> Spec {
                 ),
             )
         }
+        "align" => {
+            inputs = study_inputs(false);
+            inputs["required"] = json!(["charts"]);
+            inputs["properties"]["charts"] = charts;
+            inputs["properties"]["charts"]["description"] = json!(
+                "Required local or normalized uv_charts v1 with up to 65536 distinct IDs. Preserves the saved partition."
+            );
+            inputs["properties"]["mesh"]["description"] = json!(
+                "Matching triangulated OBJ in metres or original handoff. Required for world_up, normalize_density, rectify or mesh_revision."
+            );
+            writes = &[
+                "charts.json",
+                "uv_attachment.json if normalized and bound",
+                "keel_result.json",
+            ];
+            inputs["properties"]["groups"] = json!({"type":"string","minLength":1,"description":"Group constraints matching params.groups. Omit pack-only fields. Supply either a file or inline groups."});
+            let ids = json!({"type":"array","items":{"type":"integer","minimum":0,"maximum":i32::MAX},"minItems":1,"uniqueItems":true});
+            let mut params = edit_params();
+            params.as_object_mut().unwrap().extend(json!({
+                "charts":ids,"pinned_charts":ids,"groups":alignment_groups(),
+                "resolution_px":resolution(1,u32::MAX,"Optional exact match to the stored normalized dimensions. Never resizes."),
+                "uv_channel":{"type":"string","minLength":1,"description":"Expected stored channel. No renaming."},
+                "source_channel":text(),"uv_revision":text(),"mesh_revision":text()
+            }).as_object().unwrap().clone());
+            let mut result = edit_result();
+            result.as_object_mut().unwrap().extend(json!({
+                "space":{"enum":["local","normalized"]},"selected_charts":count(),"pinned_charts":count(),"changed_charts":count(),
+                "previous_revision":text(),"resolution_px":{"type":["array","null"]},"mesh_revision":{"type":["string","null"]},"uv_channel":{"type":["string","null"]}
+            }).as_object().unwrap().clone());
+            (
+                params,
+                object(
+                    result,
+                    &[
+                        "space",
+                        "selected_charts",
+                        "pinned_charts",
+                        "changed_charts",
+                        "previous_revision",
+                        "uv_revision",
+                        "triangles",
+                        "intentional_stacks",
+                        "mirrored_charts",
+                        "recovered_quads",
+                        "resolution_px",
+                        "uv_channel",
+                        "mesh_revision",
+                    ],
+                ),
+            )
+        }
         "map" => {
             inputs["properties"]["seams"] = json!({"type":"string","minLength":1,"description":"JSON array of zero-based OBJ position index pairs"});
             let flag = |description: &str| json!({"type":"boolean","default":false,"description":description});
-            (
-                json!({"mapping":{"enum":["unwrap","plane","faces","box","cylindrical","spherical","strip","edit"],"default":"unwrap","description":"All map methods write normalized UVs. Plane uses one frame. Faces uses one per coplanar patch. For local patches run the unwrap job with mode planar. Strip straightens quads. Edit requires stored UVs."},
+            let mut params = json!({"mapping":{"enum":["unwrap","plane","faces","box","cylindrical","spherical","strip","edit"],"default":"unwrap","description":"All map methods write normalized UVs. Plane uses one frame. Faces uses one per coplanar patch. For local patches run the unwrap job with mode planar. Strip straightens quads. Edit requires stored UVs."},
                 "mode":mode,"hard_angle_deg":angle,"workers":workers,"uv_channel":channel,"source_channel":text(),
                 "resolution_px":resolution(1,u32::MAX,"[width,height] in px. Default 2048 square."),
-                "pixels_per_metre":{"type":"number","exclusiveMinimum":0,"default":256,"description":"Mapping density in texture pixels per metre. Final packing can rescale charts."},
+                "tile_origin":vector([0,0,0]),
+                "radius":{"type":"number","minimum":0,"default":0,"description":"Polar radius in metres. Zero infers it. Cylinder repeats replace radius."},
+                "circumference_repeats":{"type":"number","minimum":0,"default":0,"description":"Positive values set the polar U period in tile widths. Zero uses circumference and density."},
+                "fallback":{"enum":["reject","unwrap","faces"],"default":"reject","description":"Strip only. Handles triangles outside recovered quads."},
                 "u_axis":vector([1,0,0]),"v_axis":vector([0,1,0]),"axis":vector([0,1,0]),"seam_direction":vector([-1,0,0]),
                 "keep_index_seams":flag("Keep cuts at split input vertex indices, even at equal XYZ."),
                 "split_materials":flag("Separate charts where the material changes."),
                 "use_input_uv_seams":flag("Cut at discontinuities in existing UVs unless mode is manual."),
-                "align_world_up":flag("For unwrap mapping, rotate each chart toward world up.")}),
+                "align_world_up":flag("For unwrap mapping, rotate each chart toward world up.")});
+            params
+                .as_object_mut()
+                .unwrap()
+                .extend(edit_params().as_object().unwrap().clone());
+            let mut result = edit_result();
+            result.as_object_mut().unwrap().extend(json!({
+                "charts":count(),"uv_channel":text(),"applied_seams":count(),"strip_count":count(),"fallback_triangles":count(),
+                "self_overlaps":{"type":"integer","minimum":0,"description":"Charts failing the Float32 audit, including collapse. Inspect with quality."}
+            }).as_object().unwrap().clone());
+            (
+                params,
                 object(
-                    json!({"triangles":count(),"charts":count(),"uv_channel":text(),"applied_seams":count(),"self_overlaps":{"type":"integer","minimum":0,"description":"Charts that failed the internal check, including collapsed faces. Run quality for overlapping triangle pairs."}}),
+                    result,
                     &[
                         "triangles",
                         "charts",
                         "uv_channel",
                         "applied_seams",
                         "self_overlaps",
+                        "uv_revision",
+                        "intentional_stacks",
+                        "recovered_quads",
+                        "strip_count",
+                        "fallback_triangles",
                     ],
                 ),
             )
@@ -564,4 +659,31 @@ fn lock_spec() -> Spec {
         ],
     );
     spec
+}
+
+fn edit_params() -> Value {
+    let pair =
+        json!({"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2,"default":[0,0]});
+    let anchor = json!({"enum":["min","center","max"],"description":"Translate selected chart bounds to this common anchor. Requires multiple charts."});
+    json!({
+        "align":{"enum":["none","world_up","longest_edge","bounds","rectify"],"default":"none","description":"World +Y and quad rectification require a matching mesh. Longest boundary runs along +U."},
+        "active_edge":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0,"maximum":MAX_VERTICES-1},"description":"Directed, zero-based original position IDs of a recovered quad side for strip or rectify."},
+        "pixels_per_metre":{"type":"number","exclusiveMinimum":0,"default":256,"description":"Initial mapping density or target for normalize_density on existing UVs."},
+        "normalize_density":{"type":"boolean","default":false,"description":"Uniform scale from measured 3D area before explicit scale. Requires mesh and pixel dimensions. Incompatible with trim."},
+        "scale":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","exclusiveMinimum":0},"default":[1,1]},
+        "flip_u":{"type":"boolean","default":false},"flip_v":{"type":"boolean","default":false},
+        "rotate_deg":{"type":"number","default":0,"description":"Counterclockwise degrees about each bounds center after scale and flips."},
+        "offset_px":pair,"offset_uv":pair,
+        "trim_rect":{"type":"array","items":{"type":"number","minimum":0,"maximum":1},"minItems":4,"maxItems":4,"description":"Normalized [u0,v0,u1,v1], positive extent. Repeat axes must span 0 to 1."},
+        "trim_axis":{"enum":["u","v"],"description":"Source longitudinal axis for tiled fits only. Defaults to u."},
+        "trim_fit":{"enum":["fit","stretch","tile_u","tile_v"],"description":"Requires trim_rect. Defaults to fit."},
+        "trim_inset_px":{"type":"number","minimum":0,"description":"Inset on clamped axes of trim_rect, default 0."},
+        "stack":{"enum":["none","identical","mirrored"],"default":"none","description":"Stack matching requires multiple charts. Match complete congruent islands, preserving the first representative. Always validate unique atlas usage separately."},
+        "align_u":anchor,"align_v":anchor,
+        "snap_px":{"type":"number","minimum":1,"description":"Pixel grid step. Snap each chosen anchor or minimum by translation. Not available with trim."}
+    })
+}
+fn edit_result() -> Value {
+    json!({"triangles":count(),"uv_revision":text(),"recovered_quads":count(),"intentional_stacks":count(),"mirrored_charts":count(),
+        "other_overlaps":{"type":"integer","minimum":0,"description":"Triangle overlap pairs after removing only copies matched by the current stack operation."}})
 }

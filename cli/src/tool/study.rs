@@ -79,10 +79,10 @@ impl Study {
                     .at("params.mesh_revision"),
             );
         }
-        // Selection reads indexed positions directly and never runs a surface audit.
+        // Selection and alignment read indexed positions directly and need no expanded surface.
         let surface = mesh
             .as_ref()
-            .filter(|_| !matches!(job.op.as_str(), "shared" | "select"))
+            .filter(|_| !matches!(job.op.as_str(), "shared" | "select" | "align"))
             .map(|m| {
                 m.indices
                     .chunks_exact(3)

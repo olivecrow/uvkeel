@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "trim-panels",
+  "inputs": {"charts":"charts.json"},
+  "params": {"charts":[7],"trim_rect":[0,0,1,0.2],"trim_fit":"tile_u","trim_axis":"u","trim_inset_px":2},
+  "output_dir": "../out/align/trim"
+}

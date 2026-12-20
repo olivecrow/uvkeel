@@ -24,6 +24,7 @@ The last two commands require `documentation` in discovery. The guide list label
 | --- | --- |
 | [`unwrap`](features/unwrap.md) | Flattens a mesh into local UV charts in charts.json. Charts may overlap. |
 | [`map`](features/map.md) | Projects, unfolds or reuses mesh UVs. Every method writes normalized coordinates. |
+| [`align`](features/align.md) | Moves selected charts in place using their saved coordinates, without unwrapping or packing. |
 | [`quality`](features/quality.md) | Finds flips, collapsed faces and overlap per chart. Add a mesh for distortion. |
 | [`shared`](features/shared.md) | Lists matching vertices or edges by index, XYZ or UV. Writes no files. |
 | [`select`](features/select.md) | Saves vertices or edges to selection.json for relax. UVs stay in place. |
@@ -34,7 +35,7 @@ The last two commands require `documentation` in discovery. The guide list label
 | [`overlay`](features/overlay.md) | Draws saved UV edges on a copy of a PNG without repacking. |
 | [`regions`](features/regions.md) | Exports chart masks, parts, materials and transforms to regions.json. |
 
-Use `quality` to diagnose a chart, `shared` to inspect specific elements, `select` to save the edit scope, `vertex_locks` to inspect constraints and `relax` to change existing UVs. Repeat before `pack`. Run `check` on the saved atlas and `quality` again after rounding.
+Use `align` directly for chart transforms. For distortion, run `quality`, then `relax` on chart IDs and recheck. Use `shared`, `select` or `vertex_locks` only for matching, element-level scope or constraint diagnosis. Run `check` on the saved atlas and `quality` again after rounding.
 
 ### Inspect a texture or layout
 
@@ -53,6 +54,10 @@ These names describe data or options. Follow the link for a request that uses ea
 
 ### Inspection and editing options
 
+- [`chart_transforms`](features/chart_transforms.md) — Map and align share chart orientation, density, flips, rotation, scale and offsets.
+- [`trim`](features/trim.md) — Fit, stretch or tile charts in a normalized rectangle with a pixel inset.
+- [`stack`](features/stack.md) — Stack complete identical or mirrored charts while keeping distinct chart IDs.
+
 - [`chart_quality`](features/chart_quality.md) — With a mesh, quality reports the worst face and surface area above each distortion limit.
 - [`shared_elements`](features/shared_elements.md) — By default, shared and select match exact XYZ. Both edge endpoints must match, in either order.
 - [`element_selection`](features/element_selection.md) — A saved selection restricts relax to chosen vertices or edge endpoints. Locks still apply.
@@ -67,7 +72,7 @@ These names describe data or options. Follow the link for a request that uses ea
 - [`layout_svg`](features/layout_svg.md) — Pack can add a color preview in layout.svg and placement metrics in layout.json.
 - [`layout_check`](features/layout_check.md) — Adding reference_charts to check verifies shape, rotation, density, alignment and pins.
 - [`layout_reuse`](features/layout_reuse.md) — Stable packing preserves unchanged UVs. Occupancy mode may move them to improve fill.
-- [`layout_changes`](features/layout_changes.md) — Pack with history writes changes.json with displacement and areas to clear or rebake.
+- [`layout_changes`](features/layout_changes.md) — Pack with history writes changes.json with displacement and affected UV rectangles.
 - [`uv_regions`](features/uv_regions.md) — In regions.json, pixel spans give exact coverage. Bounding boxes can include empty pixels.
 
 ## Library interfaces

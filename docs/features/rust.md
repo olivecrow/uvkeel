@@ -8,4 +8,6 @@ Depend on package `uv-tools` and import `uv_tools`. Keep corner order and inspec
 
 For [texture inspection](overlay.md), `overlay::edge_mask` returns top-down edge coverage from normalized corners. Run `cargo test --locked --release -p uvkeel --test agent overlay::` to check PNG output through the CLI.
 
+Use [mapping::align_charts](../integration.md#indexed-mapping) to transform saved UVs with the same edit settings as map. Preserve the original ordered corner and weld arrays.
+
 [All features](../usage.md) · [Call the native library from C or C++](c_abi.md) · [Read per-corner UV coordinates](corner_uvs.md)

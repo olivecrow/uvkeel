@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "density-panels",
+  "inputs": {"charts":"charts.json","mesh":"panels.obj"},
+  "params": {"charts":[42],"normalize_density":true,"pixels_per_metre":32,"align":"world_up"},
+  "output_dir": "../out/align/density"
+}

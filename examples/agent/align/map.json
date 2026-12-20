@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "map-panels",
+  "inputs": {"mesh":"panels.obj"},
+  "params": {"mapping":"strip","resolution_px":[320,160],"pixels_per_metre":40,"active_edge":[3,0],"fallback":"faces"},
+  "output_dir": "../out/align/map"
+}

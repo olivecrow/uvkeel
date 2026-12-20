@@ -24,7 +24,7 @@ fn selection(p: &Value, key: &str, limit: usize) -> Result<BTreeSet<usize>> {
     }
     Ok(set)
 }
-fn overlaps(c: &Charts, budget: usize) -> Result<Option<BTreeSet<(usize, usize)>>> {
+pub(super) fn overlaps(c: &Charts, budget: usize) -> Result<Option<BTreeSet<(usize, usize)>>> {
     let r = validation::validate(
         &study::triangles(c),
         &ValidationOptions {

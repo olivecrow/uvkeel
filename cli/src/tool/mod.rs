@@ -1,4 +1,5 @@
 //! Thin adapters. Geometry, packing and validation remain in uv_tools.
+mod align;
 mod atlas;
 mod handoff;
 mod history;
@@ -37,6 +38,7 @@ pub const OPS: &[&str] = &[
     "select",
     "vertex_locks",
     "overlay",
+    "align",
 ];
 
 fn bad(message: impl ToString) -> Failure {
@@ -187,6 +189,7 @@ pub fn execute(job: &Job, stage: Option<&Path>) -> Result<Report> {
         "quality" => study::quality(job),
         "relax" => relax::run(job, stage.unwrap()),
         "vertex_locks" => relax::inspect(job),
+        "align" => align::run(job, stage.unwrap()),
         "overlay" => overlay::run(job, stage.unwrap()),
         "check" => atlas::check(job),
         "pack" => atlas::pack(job, stage.unwrap()),

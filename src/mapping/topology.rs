@@ -124,6 +124,9 @@ impl MapResult {
                 *id += chart_base;
             }
         }
+        for id in &mut self.stacked_charts {
+            *id += chart_base;
+        }
         for group in &mut self.groups {
             *group += group_base;
         }
