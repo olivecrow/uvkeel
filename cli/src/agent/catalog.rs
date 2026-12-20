@@ -70,6 +70,7 @@ const GUIDES: &[Guide] = guides![
     "pinned_charts",
     "border_px",
     "layout_svg",
+    "overlay",
     "check",
     "layout_check",
     "layout_reuse",

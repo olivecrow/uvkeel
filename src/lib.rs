@@ -2,6 +2,7 @@
 pub mod error;
 mod ffi;
 pub mod mapping;
+pub mod overlay;
 pub mod packing;
 pub mod quality;
 pub mod regions;

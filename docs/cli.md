@@ -15,6 +15,7 @@ Run `uvkeel <op> --request job.json --json`. Substitute `-` for stdin and close 
 | `relax` | Mesh and selected charts, violations or saved elements | Existing chart IDs, revised corners and `relax.json` |
 | `pack` | Charts, optional groups and previous atlas | Normalized Float32 coordinates, fill and optional `changes.json` |
 | `regions` | Mesh, saved atlas and pre-pack charts. Size comes from the atlas. | `regions.json` with covered pixels, surfaces, neighbors and transforms |
+| [`overlay`](features/overlay.md) | PNG texture and normalized charts or a mesh with UVs | Native-size `overlay.png` and manifest. No UV edits or verdict. |
 | `check` | One of `inputs.mesh` or `inputs.charts` | Overlap, collapse, bounds and spacing across the saved atlas |
 
 [Run the revision example](revisions.md) to see both read-only audits. Use `quality` before packing and after rounding. It allows separate charts to overlap. Use `check` on the saved atlas for spacing and bounds. A flipped triangle inside the tile can pass `check` and fail `quality`.
@@ -46,11 +47,22 @@ For `work/job.json`, `output_dir:"edit"` writes to `work/edit`. For stdin, `edit
 
 - **OBJ** — Use triangles, positions in metres and consistent face UV indices when UVs are present. A bare OBJ exposes `uv0`. For padding, sharing a position edge and both texture indices joins two faces. To override ambiguous islands, supply `inputs.chart_ids` as a file of one nonnegative integer per triangle. `inputs.seams` for mapping and relaxation is a file such as `[[0,2]]` using zero-based position indices.
 - **Charts** — In [two.json](../examples/agent/two.json), `chart_ids[t]` identifies the island of triangle `t`. `corners[3*t+k]` holds its `[u,v]` pair for corner `k` (0–2). To compare revisions in matching order, group changed pairs at index `i` by `chart_ids[floor(i/3)]`. Normalized files add `uv_channel` and `resolution_px` as `[width,height]`. Packing normalized inputs restores pixel proportions before fitting. Preserve any `source` reference.
-- **UV handoff v1** — Use `uv_handoff_export.json` as `inputs.mesh`. Keep its companion files together. Verify the actual OBJ channel with `params.uv_channel` on `check` or `params.source_channel` on `map` and `unwrap`. For `quality`, `shared`, `select`, `relax` and `regions`, `params.source_channel` selects the handoff channel. On `map` and `pack`, `params.uv_channel` names the output. Bound outputs also include `uv_attachment.json` for the original part and variant. Keep the original handoff available while processing its charts.
+- **UV handoff v1** — Use `uv_handoff_export.json` as `inputs.mesh`. Keep its companion files together. Verify the actual OBJ channel with `params.uv_channel` on `check` or `overlay`, or `params.source_channel` on `map` and `unwrap`. For `quality`, `shared`, `select`, `relax` and `regions`, `params.source_channel` selects the handoff channel. On `map` and `pack`, `params.uv_channel` names the output. Bound outputs also include `uv_attachment.json` for the original part and variant. Keep the original handoff available while processing its charts.
 
 For `pack`, `check` and `regions`, [carry both pixel margins forward](features/border_px.md). Only `pack` defaults to 4 px between charts. `check` and `regions` default to 0. Each job defaults the border to its own padding. In `regions`, omit `resolution_px`, `groups` and `rotation`. The saved file supplies its size.
 
 Triangle IDs start at zero. `truncated:true` and `diagnostics_total` describe a sample of diagnostics. Counts still cover the completed audit. An incomplete audit has no verdict.
+
+## Inspect a texture
+
+Use [overlay](features/overlay.md) directly on existing coordinates. Supply `inputs.texture` and one of `inputs.charts` or `inputs.mesh`. The PNG determines the dimensions. For normalized charts its dimensions must match `resolution_px`. A mesh can use `inputs.chart_ids`. Omit packing controls and audit margins. Use `params.uv_channel` for a specific channel.
+
+```sh
+uvkeel overlay --request examples/agent/overlay/cyan.json --json
+uvkeel overlay --request examples/agent/overlay/pink.json --json
+```
+
+Compare the [two requests](../examples/agent/overlay/). Only `line_color`, the output path and the request ID differ. Check identical `result.uv_revision` and `covered_pixels`. The [filled group layout](features/layout_svg.md) remains an optional output of `pack`.
 
 ## Choose a mapping method
 

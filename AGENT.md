@@ -41,6 +41,12 @@ Use zero-based position IDs in `vertices` or `edges`. For positive OBJ indices, 
 
 [Select a vertex](examples/agent/selection/select-vertex.json), then [relax the selection](examples/agent/selection/relax.json) using `inputs.selection` and `params.charts:"selection"` on the same revision. Each chart moves independently. Locks still apply.
 
+## Inspect existing UVs against a PNG
+
+Require `overlay` in `operations`. Run `uvkeel overlay --request examples/agent/overlay/cyan.json --json` directly. The [job](examples/agent/overlay/cyan.json) reads normalized charts and a matching texture. For an OBJ with UVs, replace `inputs.charts` with `inputs.mesh`. Keep any mesh chart ID sidecar. Supply a fresh `output_dir`.
+
+Read `overlay.png` beside its manifest. To compare colors with unchanged UVs run the [pink job](examples/agent/overlay/pink.json) and match the UV revision. [Overlay options](docs/features/overlay.md) control width, opacity and interior edges. Use [layout.svg](docs/features/layout_svg.md) for filled groups during packing. Keep `check` for the read-only verdict.
+
 ## Check a finished OBJ
 
 Save this job beside a triangulated OBJ with UVs.

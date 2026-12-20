@@ -5,6 +5,7 @@ mod history;
 mod layout;
 mod mapping;
 mod mesh;
+mod overlay;
 mod regions;
 mod relax;
 mod schema;
@@ -35,6 +36,7 @@ pub const OPS: &[&str] = &[
     "shared",
     "select",
     "vertex_locks",
+    "overlay",
 ];
 
 fn bad(message: impl ToString) -> Failure {
@@ -185,6 +187,7 @@ pub fn execute(job: &Job, stage: Option<&Path>) -> Result<Report> {
         "quality" => study::quality(job),
         "relax" => relax::run(job, stage.unwrap()),
         "vertex_locks" => relax::inspect(job),
+        "overlay" => overlay::run(job, stage.unwrap()),
         "check" => atlas::check(job),
         "pack" => atlas::pack(job, stage.unwrap()),
         "map" | "unwrap" => {

@@ -6,4 +6,6 @@ From a source checkout, run `cargo run --release --locked --example atlas`. Expe
 
 Depend on package `uv-tools` and import `uv_tools`. Keep corner order and inspect the validation report. See [library entry points](../integration.md#from-mesh-to-atlas).
 
+For [texture inspection](overlay.md), `overlay::edge_mask` returns top-down edge coverage from normalized corners. Run `cargo test --locked --release -p uvkeel --test agent overlay::` to check PNG output through the CLI.
+
 [All features](../usage.md) · [Call the native library from C or C++](c_abi.md) · [Read per-corner UV coordinates](corner_uvs.md)

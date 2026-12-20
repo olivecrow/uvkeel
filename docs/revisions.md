@@ -177,4 +177,4 @@ For this triangular crop, `bbox_px:[1,1,9,7]` encloses 48 pixels. Only 24 center
 - `neighbors` lists charts sharing mesh edges. `texel_neighbors` uses a Chebyshev gap in empty cells up to `neighbor_px` (default rounded-up padding, capped at 256).
 - `major_axis_px` is an unsigned area principal axis or null for symmetric charts. `u_direction_px` and `rotation_deg` describe the packed source U axis. For normalized source UVs, multiply by the source resolution first. Compute `output_px = output_origin_px + matrix × (input − input_origin)`. Use the saved corners for exact Float32 values.
 
-UVKeel supplies geometry and placement. WorldYard owns image generation and compositing.
+UVKeel reports UV placement and coverage. For a visual review, [draw the saved edges](features/overlay.md) on a copy of the matching PNG. Keep mesh edits, baking and production texture changes in their respective tools. WorldYard can guide this workflow independently.

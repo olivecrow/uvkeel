@@ -1,6 +1,6 @@
 use crate::agent::schema::{Spec, count, object, text};
 use serde_json::{Value, json};
-use uv_tools::{MAX_TRIANGLES, mapping::MAX_VERTICES};
+use uv_tools::{MAX_TRIANGLES, mapping::MAX_VERTICES, overlay};
 
 pub fn describe(doc: &mut Value) {
     doc["features"] = json!([
@@ -26,12 +26,17 @@ pub fn describe(doc: &mut Value) {
         "triangulated_obj",
         "uv_charts_v1",
         "uv_handoff_export_v1",
-        "uv_selection_v1"
+        "uv_selection_v1",
+        "png"
     ]);
     doc["limits"]["triangles"] = json!(MAX_TRIANGLES);
     doc["limits"]["vertices"] = json!(MAX_VERTICES);
     doc["limits"]["packing_charts"] = json!(65536);
     doc["limits"]["workers"] = json!(16);
+    doc["limits"]["overlay"] = json!({
+        "pixels":overlay::MAX_PIXELS, "side_px":overlay::MAX_SIDE,
+        "abs_uv":overlay::MAX_ABS_UV, "samples":overlay::MAX_SAMPLES
+    });
 }
 fn resolution(min: u32, max: u32, default: &str) -> Value {
     json!({"type":"array","items":{"type":"integer","minimum":min,"maximum":max},
@@ -80,6 +85,49 @@ pub fn spec(op: &str) -> Spec {
         "keel_result.json",
     ];
     let (params, mut result) = match op {
+        "overlay" => {
+            writes = &["overlay.png", "keel_result.json"];
+            inputs = object(
+                json!({
+                    "texture":{"type":"string","minLength":1,"description":"Static PNG, up to 8 bits per channel. Match saved chart dimensions exactly."},
+                    "charts":{"type":"string","minLength":1,"description":"Normalized uv_charts v1. Supply either charts or mesh."},
+                    "mesh":mesh,
+                    "chart_ids":{"type":"string","minLength":1,"description":"Mesh only. Optional nonnegative chart ID per face in original order."}
+                }),
+                &["texture"],
+            );
+            inputs["oneOf"] = json!([{"required":["mesh"]},{"required":["charts"]}]);
+            inputs["dependentRequired"] = json!({"chart_ids":["mesh"]});
+            let style = json!({
+                "line_color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$","minLength":7,"maxLength":7,"default":"#00FFFF","description":"#RRGGBB in stored sample values."},
+                "line_width_px":{"type":"integer","minimum":1,"maximum":overlay::MAX_WIDTH,"default":2,"description":"Antialiased stroke width at texture resolution."},
+                "opacity":{"type":"number","minimum":0,"maximum":1,"default":1,"description":"Source-over opacity, applied once per pixel."},
+                "edges":{"enum":["boundary","all"],"default":"boundary","description":"Outline each chart or include interior triangle edges."}
+            });
+            let mut params = style.clone();
+            params["uv_channel"] = channel;
+            (
+                params,
+                object(
+                    json!({
+                        "resolution_px":resolution(1,overlay::MAX_SIDE,"Native texture width and height. UV origin bottom left, U right and V up."),
+                        "uv_channel":text(),"uv_revision":text(),"triangles":count(),"charts":count(),
+                        "outside_corners":count(),"covered_pixels":count(),
+                        "style":object(style,&["line_color","line_width_px","opacity","edges"])
+                    }),
+                    &[
+                        "resolution_px",
+                        "uv_channel",
+                        "uv_revision",
+                        "triangles",
+                        "charts",
+                        "outside_corners",
+                        "covered_pixels",
+                        "style",
+                    ],
+                ),
+            )
+        }
         "quality" => {
             writes = &[];
             inputs = study_inputs(false);

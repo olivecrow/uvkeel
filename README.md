@@ -49,6 +49,17 @@ Expect `passed: true` on two triangles with 4 px padding. Files are under `examp
 
 For source builds, use Rust 1.94.1 or newer and `cargo build --locked --release -p uvkeel`. Use the executable in `target/release`. Add its directory to PATH for commands written as `uvkeel`. Compare `release_tag` in discovery to identify a packaged beta. The CLI version, native ABI and job interface have independent versions.
 
+## Inspect an existing texture
+
+This job requires a development build that lists `overlay` under `operations`. From the root of a fresh source checkout after the build above, run
+
+```sh
+uvkeel overlay --request examples/agent/overlay/cyan.json --json
+uvkeel overlay --request examples/agent/overlay/pink.json --json
+```
+
+Inspect the two `overlay.png` files under `examples/agent/out/overlay/`. Both trace the same panels on the [original fabric](examples/agent/overlay/fabric.png). No modeler, packing job or DLL is needed. See [line style and texture limits](docs/features/overlay.md) and the existing [filled packing diagram](docs/features/layout_svg.md).
+
 ## Try the atlas example
 
 From a source checkout with Rust 1.94.1 or newer, run
@@ -81,6 +92,7 @@ A chart is one UV island. An atlas holds the packed islands in one texture. Chec
 | Improve existing UVs | [`relax`](docs/features/relax.md) | Accepted edits and a before/after report. |
 | Fit islands into a tile | [`pack`](docs/features/pack.md) | A 0–1 atlas with pixel margins. Each island keeps its shape. |
 | Test the saved atlas | [`check`](docs/features/check.md) | Overlap, collapsed triangles, bounds and gap violations. |
+| Inspect existing UVs on a texture | [`overlay`](docs/features/overlay.md) | A PNG copy with colored UV lines in the original placement. |
 | Locate covered pixels | [`regions`](docs/features/regions.md) | Pixel spans, parts, materials, neighbors and chart transforms. |
 
 [Revise a chart](docs/revisions.md) before packing. [Compare group layouts](docs/cli.md#group-packing) for rows, grain direction or fixed coordinates. [Reuse an atlas](docs/revisions.md#reuse-and-rebake) to limit movement and identify rebake areas.

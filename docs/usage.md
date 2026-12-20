@@ -31,9 +31,14 @@ The last two commands require `documentation` in discovery. The guide list label
 | [`relax`](features/relax.md) | Tries to reduce distortion on selected UVs. Saves UVs and a report. |
 | [`pack`](features/pack.md) | Fits whole charts into one 0–1 atlas with pixel gaps. Writes charts.json. |
 | [`check`](features/check.md) | Checks atlas bounds, overlap, collapsed faces and pixel gaps. |
+| [`overlay`](features/overlay.md) | Draws saved UV edges on a copy of a PNG without repacking. |
 | [`regions`](features/regions.md) | Exports chart masks, parts, materials and transforms to regions.json. |
 
 Use `quality` to diagnose a chart, `shared` to inspect specific elements, `select` to save the edit scope, `vertex_locks` to inspect constraints and `relax` to change existing UVs. Repeat before `pack`. Run `check` on the saved atlas and `quality` again after rounding.
+
+### Inspect a texture or layout
+
+Use [overlay](features/overlay.md) with a PNG and existing UVs to see seams against the actual texture. Use [layout_svg](features/layout_svg.md) during packing to distinguish filled groups. Neither image establishes a passing atlas. Check [spacing](features/check.md) and [chart quality](features/quality.md) separately.
 
 ## Capabilities used by jobs
 

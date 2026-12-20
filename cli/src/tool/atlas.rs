@@ -6,22 +6,13 @@ use uv_tools::{
     validation::{self, ValidationOptions},
 };
 
-pub fn check(job: &Job) -> Result<Report> {
+pub(super) fn read_atlas(job: &Job, default_size: [u32; 2], padding: f64) -> Result<Charts> {
     let p = &job.params;
     let channel = p["uv_channel"].as_str();
-    let padding = number(p, "padding_px", 0.);
-    let border = number(p, "border_px", padding);
-    let reference = job.input("reference_charts");
-    if reference.is_none() && (p.get("groups").is_some() || p.get("rotation").is_some()) {
-        return Err(
-            Failure::invalid("MISSING_FIELD", "Layout checks require the original charts")
-                .at("inputs.reference_charts"),
-        );
-    }
     let charts = if let Some(path) = job.input("charts") {
         let c = Charts::load(path)?;
         if c.space != "normalized" {
-            return Err(bad("Pack local charts before checking them").at("inputs.charts"));
+            return Err(bad("Expected normalized charts with stored UVs").at("inputs.charts"));
         }
         if channel.is_some() && channel != c.uv_channel.as_deref() {
             return Err(
@@ -47,10 +38,28 @@ pub fn check(job: &Job) -> Result<Report> {
         let mut c = Charts::local(ids, points(mesh.corners), source);
         c.uv_channel = channel;
         c.space = "normalized".into();
-        c.resolution_px = Some(size(p, "resolution_px", [2048, 2048]));
-        c.validate()?;
+        c.resolution_px = Some(size(p, "resolution_px", default_size));
+        if c.source.is_none() {
+            c.weld_groups = Some(mesh.tex_indices);
+        }
+        c.validate().map_err(|e| e.at("inputs.chart_ids"))?;
         c
     };
+    Ok(charts)
+}
+
+pub fn check(job: &Job) -> Result<Report> {
+    let p = &job.params;
+    let padding = number(p, "padding_px", 0.);
+    let border = number(p, "border_px", padding);
+    let reference = job.input("reference_charts");
+    if reference.is_none() && (p.get("groups").is_some() || p.get("rotation").is_some()) {
+        return Err(
+            Failure::invalid("MISSING_FIELD", "Layout checks require the original charts")
+                .at("inputs.reference_charts"),
+        );
+    }
+    let charts = read_atlas(job, [2048, 2048], padding)?;
     let stored = charts.resolution_px.unwrap();
     if size(p, "resolution_px", stored) != stored {
         return Err(bad("Resolution differs from stored metadata").at("params.resolution_px"));

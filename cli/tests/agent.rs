@@ -127,8 +127,11 @@ const OPS: &[&str] = &[
     "shared",
     "select",
     "vertex_locks",
+    "overlay",
 ];
 
+#[path = "agent/overlay.rs"]
+mod overlay;
 #[path = "agent/revision.rs"]
 mod revision;
 #[path = "agent/selection.rs"]
@@ -249,6 +252,11 @@ fn attachment_preserves_provider_identity_and_rejects_stale_charts() {
     assert_eq!(att["channel"], "paint");
     assert_eq!(att["source_geometry_hash"], source["geometry_hash"]);
     assert_eq!(att["source_topology_hash"], source["topology_hash"]);
+    overlay::texture(&d, 128, 128, [7, 44, 19, 255]);
+    let mut preview = job(json!({"charts":"packed/charts.json","texture":"tex.png"}));
+    preview["output_dir"] = json!("review");
+    let overlay = d.run("overlay", &preview, 0);
+    assert_eq!(overlay["result"]["uv_channel"], "paint");
     let mut measure = job(json!({"mesh":"export.json","charts":"packed/charts.json"}));
     let quality = d.run("quality", &measure, 0);
     assert_eq!(quality["result"]["parts"][0]["name"], "panel");
@@ -274,11 +282,20 @@ fn attachment_preserves_provider_identity_and_rejects_stale_charts() {
     d.run("regions", &measure, 0);
     let regions: Value =
         serde_json::from_slice(&fs::read(d.0.join("surface/regions.json")).unwrap()).unwrap();
+    assert_eq!(
+        overlay["result"]["uv_revision"],
+        regions["packing_revision"]
+    );
     assert_eq!(regions["source_part_id"], "panel");
     assert_eq!(regions["source_variant"], "low");
     assert_eq!(regions["charts"][0]["surfaces"][0]["material"], "oak");
     source["variant"] = json!("high");
     d.write("export.json", &source);
+    preview["output_dir"] = json!("stale-preview");
+    assert_eq!(
+        d.run("overlay", &preview, 2)["error"]["code"],
+        "STALE_HANDOFF"
+    );
     j["output_dir"] = json!("stale");
     assert_eq!(d.run("pack", &j, 2)["error"]["code"], "STALE_HANDOFF");
     assert!(!d.0.join("stale").exists());
