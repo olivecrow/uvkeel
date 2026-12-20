@@ -1,0 +1,6 @@
+{
+  "interface_version": 1,
+  "request_id": "edge-locks",
+  "inputs": {"mesh":"duplicates.obj","chart_ids":"islands.json","selection":"../out/selection/edge/selection.json"},
+  "params": {"charts":"selection","resolution_px":[2048,1024],"boundary":"fixed"}
+}

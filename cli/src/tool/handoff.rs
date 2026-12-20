@@ -16,8 +16,8 @@ pub struct Binding {
     manifest_blake3: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     obj_channel: Option<String>,
-    part_id: String,
-    variant: String,
+    pub(super) part_id: String,
+    pub(super) variant: String,
     topology_hash: String,
     geometry_hash: String,
     corner_map: Vec<u32>,
@@ -74,7 +74,7 @@ fn companion(root: &Path, name: &str, manifest: &Value) -> Result<PathBuf> {
     }
     Ok(file)
 }
-fn model_hash(mesh: &Mesh, geometry: bool) -> String {
+pub(super) fn model_hash(mesh: &Mesh, geometry: bool) -> String {
     let mut h = blake3::Hasher::new();
     h.update(if geometry {
         b"TriMesh/geometry/v1"
@@ -144,7 +144,12 @@ impl Loaded {
         let root = manifest.parent().unwrap();
         let obj = companion(root, field("mesh_path")?, &doc)?;
         let map_path = companion(root, field("corner_map_path")?, &doc)?;
-        let mesh = Mesh::parse(&fs::read(obj)?)?;
+        let mut mesh = Mesh::parse(&fs::read(obj)?)?;
+        for part in &mut mesh.parts {
+            if part.is_empty() {
+                *part = part_id.to_owned()
+            }
+        }
         let n = mesh.indices.len();
         let topology_hash = model_hash(&mesh, false);
         let geometry_hash = model_hash(&mesh, true);

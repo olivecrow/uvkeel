@@ -116,7 +116,26 @@ fn discovery_and_errors_are_self_contained() {
     assert_eq!(fs::read_dir(&d.0).unwrap().count(), 0);
 }
 
-const OPS: &[&str] = &["pack", "check", "map", "unwrap"];
+const OPS: &[&str] = &[
+    "pack",
+    "check",
+    "map",
+    "unwrap",
+    "quality",
+    "relax",
+    "regions",
+    "shared",
+    "select",
+    "vertex_locks",
+];
+
+#[path = "agent/revision.rs"]
+mod revision;
+#[path = "agent/selection.rs"]
+mod selection;
+#[path = "agent/vertex_locks.rs"]
+mod vertex_locks;
+
 #[test]
 fn check_round_trip_and_incomplete_are_distinct() {
     let d = Temp::new("audit");
@@ -218,20 +237,275 @@ fn attachment_preserves_provider_identity_and_rejects_stale_charts() {
     j["output_dir"] = json!("local");
     d.run("unwrap", &j, 0);
     let mut j = job(json!({"charts":"local/charts.json"}));
-    j["params"] = json!({"uv_channel":"paint","resolution_px":[128,128]});
+    j["params"] = json!({"uv_channel":"paint","resolution_px":[128,128],"preview_svg":true,
+        "groups":[{"name":"panel","charts":[0],"rotation":"fixed"}]});
     j["output_dir"] = json!("packed");
-    d.run("pack", &j, 0);
+    let packed = d.run("pack", &j, 0);
+    assert_eq!(packed["artifacts"][1]["kind"], "uv_attachment");
+    assert!(d.0.join("packed/layout.svg").exists());
     let att: Value =
         serde_json::from_slice(&fs::read(d.0.join("packed/uv_attachment.json")).unwrap()).unwrap();
     assert_eq!(att["corner_map"], json!([0, 1, 2]));
     assert_eq!(att["channel"], "paint");
     assert_eq!(att["source_geometry_hash"], source["geometry_hash"]);
     assert_eq!(att["source_topology_hash"], source["topology_hash"]);
+    let mut measure = job(json!({"mesh":"export.json","charts":"packed/charts.json"}));
+    let quality = d.run("quality", &measure, 0);
+    assert_eq!(quality["result"]["parts"][0]["name"], "panel");
+    assert_eq!(quality["result"]["mesh_revision"], source["geometry_hash"]);
+    let mut pick = measure.clone();
+    pick["params"] = json!({"edge_corners":[2]});
+    let shared = d.run("shared", &pick, 0);
+    let face = &shared["result"]["elements"][0]["incidents"][0];
+    assert_eq!(face["part"], "panel");
+    assert_eq!(face["material"], "oak");
+    assert_eq!(shared["result"]["mesh_revision"], source["geometry_hash"]);
+    pick["output_dir"] = json!("handles");
+    d.run("select", &pick, 0);
+    pick["inputs"]["selection"] = json!("handles/selection.json");
+    pick["params"] = json!({"charts":"selection"});
+    pick["output_dir"] = json!("kept");
+    d.run("relax", &pick, 0);
+    let kept: Value =
+        serde_json::from_slice(&fs::read(d.0.join("kept/uv_attachment.json")).unwrap()).unwrap();
+    assert_eq!(kept, att);
+    measure["inputs"]["reference_charts"] = json!("local/charts.json");
+    measure["output_dir"] = json!("surface");
+    d.run("regions", &measure, 0);
+    let regions: Value =
+        serde_json::from_slice(&fs::read(d.0.join("surface/regions.json")).unwrap()).unwrap();
+    assert_eq!(regions["source_part_id"], "panel");
+    assert_eq!(regions["source_variant"], "low");
+    assert_eq!(regions["charts"][0]["surfaces"][0]["material"], "oak");
     source["variant"] = json!("high");
     d.write("export.json", &source);
     j["output_dir"] = json!("stale");
     assert_eq!(d.run("pack", &j, 2)["error"]["code"], "STALE_HANDOFF");
     assert!(!d.0.join("stale").exists());
+}
+
+fn grouped(d: &Temp) -> Value {
+    d.write(
+        "raw.json",
+        &json!({"schema_version":1,"kind":"uv_charts","space":"local",
+       "chart_ids":[120,7,901],"weld_groups":[0,1,2,3,4,5,6,7,8],
+       "corners":[[0,0],[4,0],[0,5],[1,1],[9,1],[1,7],[0,0],[2,0],[1,3]]}),
+    );
+    let mut j = job(json!({"charts":"raw.json"}));
+    j["params"] = json!({"resolution_px":[256,128],"padding_px":5,"border_px":1,
+        "preview_svg":true,"workers":1,"max_attempts":24,
+        "groups":[{"name":"oak","charts":[7,120],"layout":"row","rotation":"fixed","align":"bottom",
+                    "surface_area_m2":2,"keep_order":true},
+                  {"name":"iron","charts":[901],"rotation":"auto","density_scale":0.7}]});
+    j["output_dir"] = json!("out");
+    j
+}
+
+#[test]
+fn grouped_round_trip_file_and_stdin_have_matching_artifacts_and_audits() {
+    let d = Temp::new("layout");
+    let mut j = grouped(&d);
+    let p = d.run("pack", &j, 0);
+    assert_eq!(p["result"]["constraints_passed"], true);
+    assert!(p["passed"].is_null());
+    assert_eq!(d.run("pack", &j, 2)["error"]["code"], "OUTPUT_EXISTS");
+    j["output_dir"] = json!("replay");
+    d.write("job.json", &j);
+    let file = d.call(&["pack", "--request", "job.json", "--json"], "", 0);
+    assert_eq!(file, p);
+    for name in [
+        "charts.json",
+        "layout.json",
+        "layout.svg",
+        "keel_result.json",
+    ] {
+        assert_eq!(
+            fs::read(d.0.join("out").join(name)).unwrap(),
+            fs::read(d.0.join("replay").join(name)).unwrap()
+        );
+    }
+    let read = |s: &str| serde_json::from_slice::<Value>(&fs::read(d.0.join(s)).unwrap()).unwrap();
+    let layout = read("out/layout.json");
+    assert_eq!(layout["groups"][0]["charts"][0]["chart"], 7);
+    assert_eq!(layout["groups"][0]["rotated_charts"], 0);
+    assert_eq!(
+        layout["groups"][0]["pixels_per_metre"].as_f64().unwrap(),
+        (layout["groups"][0]["area_px2"].as_f64().unwrap() / 2.).sqrt()
+    );
+    assert!(layout["groups"][1]["pixels_per_metre"].is_null());
+    assert_eq!(
+        read("out/keel_result.json")["artifacts"]
+            .as_array()
+            .unwrap()
+            .len(),
+        3
+    );
+    let mut out = read("out/charts.json");
+    assert_eq!(out["chart_ids"], json!([120, 7, 901]));
+    assert_eq!(out["weld_groups"], read("raw.json")["weld_groups"]);
+    assert!(out["corners"][0][0].as_f64() > out["corners"][3][0].as_f64());
+    let mut check = job(json!({"charts":"out/charts.json","reference_charts":"raw.json"}));
+    check["params"] = json!({"groups":j["params"]["groups"],"padding_px":5,"border_px":1});
+    let pass = d.run("check", &check, 0);
+    assert_eq!(pass["passed"], true);
+    assert_eq!(pass["result"]["constraints_passed"], true);
+    assert_eq!(pass["artifacts"], json!([]));
+    check["params"]["groups"][0]["charts"] = json!([120, 7]);
+    let fail = d.run("check", &check, 3);
+    assert_eq!(fail["result"]["overlaps"], 0);
+    assert_eq!(fail["result"]["alignment_violations"], 1);
+    assert_eq!(fail["diagnostics"][0]["code"], "UV_ALIGNMENT");
+    out["chart_ids"][0] = json!(119);
+    d.write("changed.json", &out);
+    check["inputs"]["charts"] = json!("changed.json");
+    assert_eq!(d.run("check", &check, 2)["error"]["code"], "CHART_MISMATCH");
+}
+
+#[test]
+fn bad_groups_never_publish_an_artifact() {
+    let d = Temp::new("bad-layout");
+    let mut j = grouped(&d);
+    for g in [
+        json!({"name":"a","charts":[7,7]}),
+        json!({"name":"a","charts":[901],"rotation":"unsupported"}),
+        json!({"name":"a","charts":[901],"gap_px":20}),
+        json!({"name":"a","charts":[7],"layout":"grid"}),
+        json!({"name":"a","charts":[7],"layout":"pinned"}),
+        json!({"name":"a","charts":[120],"rotation_":true}),
+        json!({"name":"a","charts":[901],"layout":"column","gap_px":2}),
+        json!({"name":"a","charts":[4]}),
+    ] {
+        j["params"]["groups"] = json!([g]);
+        let err = d.run("pack", &j, 2);
+        assert!(
+            err["error"]["field"]
+                .as_str()
+                .unwrap()
+                .starts_with("params.groups[0]")
+        );
+        assert!(!d.0.join("out").exists());
+    }
+    j["params"]["groups"] = json!([{"name":"cluster","charts":[7,120],"layout":"preserve"}]);
+    let err = d.run("pack", &j, 1);
+    assert_eq!(err["error"]["code"], "NO_VALID_LAYOUT");
+    assert_eq!(err["error"]["target"]["group"], "cluster");
+    assert_ne!(
+        err["error"]["target"]["chart"],
+        err["error"]["target"]["other_chart"]
+    );
+    assert!(!d.0.join("out").exists());
+    assert_eq!(fs::read_dir(&d.0).unwrap().count(), 1)
+}
+
+#[test]
+fn pins_and_separate_border_are_checked_on_disk() {
+    let d = Temp::new("pins");
+    let original = json!({"schema_version":1,"kind":"uv_charts","space":"normalized","resolution_px":[64,128],
+        "uv_channel":"paint","chart_ids":[9],"corners":[[0,0],[0.5,0],[0,0.5]]});
+    d.write("source.json", &original);
+    let mut j = job(json!({"charts":"source.json"}));
+    j["params"] = json!({"resolution_px":[64,128],"border_px":0,"padding_px":4,
+        "groups":[{"name":"frame","charts":[9],"layout":"pinned"}]});
+    j["output_dir"] = json!("pins");
+    assert_eq!(d.run("pack", &j, 0)["result"]["pinned_charts"], 1);
+    let mut output: Value =
+        serde_json::from_slice(&fs::read(d.0.join("pins/charts.json")).unwrap()).unwrap();
+    assert_eq!(output["corners"][1][0], 0.5);
+    let mut c = job(json!({"charts":"pins/charts.json","reference_charts":"source.json"}));
+    c["params"] = j["params"].clone();
+    d.run("check", &c, 0);
+    for p in output["corners"].as_array_mut().unwrap() {
+        p[0] = json!(p[0].as_f64().unwrap() + 0.125);
+    }
+    d.write("moved.json", &output);
+    c["inputs"]["charts"] = json!("moved.json");
+    let fail = d.run("check", &c, 3);
+    assert_eq!(fail["result"]["outside"], 0);
+    assert_eq!(fail["diagnostics"][0]["code"], "UV_PIN_MOVED");
+    c["inputs"]
+        .as_object_mut()
+        .unwrap()
+        .remove("reference_charts");
+    assert_eq!(
+        d.run("check", &c, 2)["error"]["field"],
+        "inputs.reference_charts"
+    );
+    c["params"] = json!({"padding_px":4});
+    assert_eq!(d.run("check", &c, 3)["result"]["outside"], 1);
+}
+
+#[test]
+fn reusable_group_file_uses_the_same_schema_and_explicit_failures() {
+    let d = Temp::new("groups-file");
+    let mut request = grouped(&d);
+    d.write("rules.json", &request["params"]["groups"]);
+    request["inputs"]["groups"] = json!("rules.json");
+    assert_eq!(
+        d.run("pack", &request, 2)["error"]["field"],
+        "inputs.groups"
+    );
+    request["params"].as_object_mut().unwrap().remove("groups");
+    d.run("pack", &request, 0);
+    let mut check = job(
+        json!({"charts":"out/charts.json","reference_charts":"raw.json","groups":"rules.json"}),
+    );
+    check["params"] = json!({"padding_px":5,"border_px":1});
+    assert_eq!(
+        d.run("check", &check, 0)["result"]["constraints_passed"],
+        true
+    );
+    d.write(
+        "rules.json",
+        &json!([{"name":"row","charts":[7,120],"layout":"row","gap_px":256}]),
+    );
+    request["output_dir"] = json!("impossible");
+    let e = d.run("pack", &request, 1);
+    assert_eq!(e["error"]["target"]["group"], "row");
+    assert!(!d.0.join("impossible").exists());
+    d.write(
+        "rules.json",
+        &json!([{"name":"a","charts":[7],"unknown":true}]),
+    );
+    assert_eq!(
+        d.run("pack", &request, 2)["error"]["field"],
+        "inputs.groups[0].unknown"
+    );
+    fs::write(
+        d.0.join("rules.json"),
+        r#"[{"name":"a","charts":[7],"charts":[120]}]"#,
+    )
+    .unwrap();
+    assert_eq!(d.run("pack", &request, 2)["error"]["code"], "INVALID_JSON");
+}
+
+#[test]
+fn placement_examples_keep_rotation_fixed_and_only_pin_the_requested_pair() {
+    let d = Temp::new("placement");
+    let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../examples/agent/placement");
+    fs::create_dir(d.0.join("placement")).unwrap();
+    for name in ["blocks", "free", "preserve", "pinned", "check"] {
+        let file = format!("{name}.json");
+        fs::copy(src.join(&file), d.0.join("placement").join(&file)).unwrap();
+    }
+    for layout in ["free", "preserve", "pinned"] {
+        let path = format!("placement/{layout}.json");
+        let response = d.call(&["pack", "--request", &path, "--json"], "", 0);
+        let result = &response["result"];
+        assert_eq!(result["constraints_passed"], true);
+        assert_eq!(result["rotated_charts"], 0);
+        assert_eq!(
+            result["pinned_charts"],
+            if layout == "pinned" { 2 } else { 0 }
+        );
+    }
+    let audit = d.call(
+        &["check", "--request", "placement/check.json", "--json"],
+        "",
+        0,
+    );
+    assert_eq!(audit["passed"], true);
+    assert_eq!(audit["result"]["constraints_passed"], true);
+    assert_eq!(audit["result"]["moved_pins"], 0);
 }
 
 #[test]
@@ -243,6 +517,13 @@ fn feature_guides_match_discovery_and_package_files() {
     assert_eq!(info["documentation"]["index"], "docs/usage.md");
     assert_eq!(list["index"], info["documentation"]["index"]);
     let index = fs::read_to_string(root.join("docs/usage.md")).unwrap();
+    let help = Command::new(EXE)
+        .current_dir(&d.0)
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(help.status.success());
+    let help = String::from_utf8(help.stdout).unwrap();
     let mut ids = std::collections::HashSet::new();
     for guide in list["features"].as_array().unwrap() {
         let id = guide["name"].as_str().unwrap();
@@ -251,8 +532,43 @@ fn feature_guides_match_discovery_and_package_files() {
         assert_eq!(guide["doc"], doc);
         let source = fs::read_to_string(root.join(doc)).unwrap();
         assert!(source.contains("](../usage.md)"));
-        assert!(index.contains(&format!("](features/{id}.md)")));
-        assert!(!guide["description"].as_str().unwrap().is_empty());
+        let summary = guide["description"].as_str().unwrap();
+        assert!(!summary.trim().is_empty());
+        assert!(
+            index.lines().any(
+                |line| line.contains(&format!("](features/{id}.md)")) && line.contains(summary)
+            ),
+            "Update the index summary for {id}"
+        );
+        let title = guide["title"].as_str().unwrap();
+        assert!(!title.is_empty());
+        assert_eq!(
+            source.lines().next().unwrap().strip_prefix("# "),
+            Some(title)
+        );
+        let kind = if info["operations"]
+            .as_array()
+            .unwrap()
+            .contains(&guide["name"])
+        {
+            let schema = d.call(&["describe", id, "--schema", "--json"], "", 0);
+            assert_eq!(schema["description"], summary);
+            assert!(
+                help.lines().any(|line| line
+                    .trim()
+                    .split_once(' ')
+                    .is_some_and(|(op, description)| op == id && description.trim() == summary)),
+                "Missing --help description for {id}"
+            );
+            "operation"
+        } else if id == "describe" {
+            "command"
+        } else if matches!(id, "c_abi" | "rust") {
+            "library"
+        } else {
+            "capability"
+        };
+        assert_eq!(guide["kind"], kind, "{id}");
         let feature = d.call(&["describe", "--feature", id, "--json"], "", 0);
         assert_eq!(feature["feature"], *guide);
         assert_eq!(feature["markdown"], source);

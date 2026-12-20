@@ -1,0 +1,14 @@
+{
+  "interface_version": 1,
+  "request_id": "placement-preserve",
+  "inputs": {"charts":"blocks.json"},
+  "params": {
+    "resolution_px": [256,192],
+    "padding_px": 5,
+    "rotation": "fixed",
+    "workers": 1,
+    "max_attempts": 24,
+    "groups": [{"name":"pair","charts":[1,2],"layout":"preserve","rotation":"fixed"}]
+  },
+  "output_dir": "../out/placement/preserve"
+}

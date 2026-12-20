@@ -33,6 +33,9 @@ impl Spec {
         }
         if !self.writes.is_empty() {
             props["output_dir"] = text();
+            props["output_dir"]["description"] = json!(
+                "New directory. Relative paths start beside the job file or in the working directory for stdin. Absolute paths are accepted."
+            );
             if !self.preview {
                 required.push("output_dir")
             }

@@ -1,7 +1,9 @@
-# Pack an atlas
+# Fit charts into one atlas
 
-Place islands and write normalized Float32 coordinates.
+Fits whole charts into one 0–1 atlas with pixel gaps. Writes charts.json.
 
-Run `uvkeel pack --request examples/agent/pack.json --json`. Inspect fill, channel and size in the result. Check `out/charts.json` at the same resolution with the original margin.
+Run `uvkeel pack --request examples/agent/pack.json --json`. The example fits two charts in 512 × 512 pixels. Read `result.fill_percent` and the channel. Read the size and Float32 coordinates from the saved [charts file](../cli.md#input-files).
 
-[All features](../usage.md) · [Verify the final atlas](check.md)
+Each chart keeps its shape. The example caps attempts for speed. For a [fill goal](cpu.md), set `target_percent` and `max_seconds` with `max_attempts:0`. Verify the saved charts using the matching check job and the same 4 px padding.
+
+[All features](../usage.md) · [Verify a saved atlas](check.md) · [Arrange charts as a group](pack_groups.md) · [Repack changes around an existing layout](layout_reuse.md)

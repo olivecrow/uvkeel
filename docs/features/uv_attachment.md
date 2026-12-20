@@ -1,7 +1,9 @@
-# Return a bound UV channel
+# Return UVs to the source mesh
 
-Carry part identity and ordered corners through a handoff.
+A mesh handoff adds uv_attachment.json for normalized UVs, with source part and corner IDs.
 
-Provide `uv_handoff_export.json` as the mesh input and keep its companion files. Select the source channel and name the output channel. After map or pack, follow the returned `uv_attachment.json`. Verify part, variant, source hashes and the exported OBJ UV stream. See [inputs](../cli.md#input-files).
+Use `inputs.mesh:"uv_handoff_export.json"` with its companion files. Choose `params.source_channel` for the input. For example, `map` with `params.uv_channel:"paint"` returns a bound paint channel.
 
-[All features](../usage.md) · [Keep UV seams](corner_uvs.md) · [Project UVs](map.md)
+The source mesh stays intact. Check `part_id`, `variant`, `corner_map` and source hashes before applying the attachment. Local `unwrap` output keeps the binding until a normalized write such as `pack`. See [input files](../cli.md#input-files).
+
+[All features](../usage.md) · [Read per-corner UV coordinates](corner_uvs.md) · [Project a mesh or reuse its UVs](map.md) · [Fit charts into one atlas](pack.md)

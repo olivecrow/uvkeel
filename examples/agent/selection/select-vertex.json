@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "select-vertex",
+  "inputs": {"mesh":"../revision/panel.obj","charts":"../revision/raw.json"},
+  "params": {"vertices":[4]},
+  "output_dir": "../out/selection/center"
+}

@@ -1,15 +1,23 @@
+use super::layout::{Index, Rules, rotation};
 use super::*;
-use std::collections::HashMap;
 use uv_tools::{
-    packing::{self, PackOptions},
-    types::{RotationMode, UvChart},
-    validation::{self, UvTriangle, ValidationOptions},
+    packing::PackOptions,
+    types::RotationMode,
+    validation::{self, ValidationOptions},
 };
 
 pub fn check(job: &Job) -> Result<Report> {
     let p = &job.params;
     let channel = p["uv_channel"].as_str();
     let padding = number(p, "padding_px", 0.);
+    let border = number(p, "border_px", padding);
+    let reference = job.input("reference_charts");
+    if reference.is_none() && (p.get("groups").is_some() || p.get("rotation").is_some()) {
+        return Err(
+            Failure::invalid("MISSING_FIELD", "Layout checks require the original charts")
+                .at("inputs.reference_charts"),
+        );
+    }
     let charts = if let Some(path) = job.input("charts") {
         let c = Charts::load(path)?;
         if c.space != "normalized" {
@@ -48,15 +56,7 @@ pub fn check(job: &Job) -> Result<Report> {
         return Err(bad("Resolution differs from stored metadata").at("params.resolution_px"));
     }
     let scale = dims(stored);
-    let triangles: Vec<_> = charts
-        .corners
-        .chunks_exact(3)
-        .zip(&charts.chart_ids)
-        .map(|(tri, &chart_id)| UvTriangle {
-            points: std::array::from_fn(|i| DVec2::from_array(tri[i]) * scale),
-            chart_id,
-        })
-        .collect();
+    let triangles = study::triangles(&charts);
     let mut options = ValidationOptions {
         width: scale.x,
         height: scale.y,
@@ -64,7 +64,8 @@ pub fn check(job: &Job) -> Result<Report> {
         ..Default::default()
     };
     options.budget = integer(p, "budget", options.budget);
-    let audit = validation::validate(&triangles, &options, None, &CANCEL).map_err(native)?;
+    let audit = validation::validate_with_border(&triangles, &options, border, None, &CANCEL)
+        .map_err(native)?;
     if audit.incomplete {
         return Err(Failure::runtime(
             "CHECK_INCOMPLETE",
@@ -98,6 +99,36 @@ pub fn check(job: &Job) -> Result<Report> {
         }
         report.diagnostics.push(item);
     }
+    if let Some(path) = reference {
+        if padding.fract() != 0.
+            || border.fract() != 0.
+            || stored.iter().any(|v| !(32..=32768).contains(v))
+        {
+            return Err(
+                bad("Layout checks require integer margins and a packing resolution").at("params"),
+            );
+        }
+        let original = Charts::load(path)?;
+        if original.source != charts.source || original.weld_groups != charts.weld_groups {
+            return Err(Failure::invalid(
+                "CHART_MISMATCH",
+                "The source binding or weld groups differ",
+            )
+            .at("inputs.reference_charts"));
+        }
+        let index = Index::read(&original)?;
+        let group_source = layout::group_source(job)?;
+        let rules = Rules::read(&group_source, &index, &original, stored)?;
+        let opts = PackOptions {
+            width: stored[0] as i32,
+            height: stored[1] as i32,
+            padding: padding as i32,
+            rotation: rotation(&p["rotation"], RotationMode::Auto),
+            ..Default::default()
+        };
+        rules.audit(&charts, &opts, border as i32, &mut report)?;
+        report.passed = Some(audit.is_valid() && report.result["constraints_passed"] == true);
+    }
     Ok(report)
 }
 
@@ -105,7 +136,7 @@ pub fn pack(job: &Job, dir: &Path) -> Result<Report> {
     let p = &job.params;
     let mut input = Charts::load(job.input("charts").unwrap())?;
     let resolution = size(p, "resolution_px", [2048, 2048]);
-    let source_scale = input.resolution_px.map_or(DVec2::ONE, dims);
+
     let mut options = PackOptions {
         width: resolution[0] as i32,
         height: resolution[1] as i32,
@@ -118,51 +149,51 @@ pub fn pack(job: &Job, dir: &Path) -> Result<Report> {
     options.max_seconds = number(p, "max_seconds", options.max_seconds);
     options.target_percent = number(p, "target_percent", options.target_percent);
     options.boxes_only = p["boxes_only"] == true;
-    options.rotation = match p["rotation"].as_str() {
-        Some("fixed") => RotationMode::Fixed,
-        Some("quarter") => RotationMode::Quarter,
-        _ => RotationMode::Auto,
-    };
-    // Group by first occurrence rather than allocating up to an arbitrary chart ID.
-    let mut lookup = HashMap::new();
-    let mut charts = Vec::new();
-    let mut reverse = Vec::with_capacity(input.chart_ids.len());
-    for (&id, tri) in input.chart_ids.iter().zip(input.corners.chunks_exact(3)) {
-        let index = *lookup.entry(id).or_insert_with(|| {
-            charts.push(UvChart {
-                points: vec![],
-                weight: 1.,
-            });
-            charts.len() - 1
-        });
-        if index >= 65536 {
-            return Err(bad("Too many packing charts"));
-        }
-        charts[index]
-            .points
-            .extend(tri.iter().map(|&p| DVec2::from_array(p) * source_scale));
-        reverse.push(index);
-    }
-    let atlas = packing::pack(&charts, &options, &CANCEL).map_err(native)?;
-    for (index, tri) in reverse.into_iter().zip(input.corners.chunks_exact_mut(3)) {
-        for point in tri {
-            *point = atlas.placements[index]
-                .to_uv(
-                    DVec2::from_array(*point) * source_scale,
-                    charts[index].points[0],
-                    dims(resolution),
-                )
-                .to_array()
-        }
-    }
+    options.rotation = rotation(&p["rotation"], RotationMode::Auto);
+    let border = integer(p, "border_px", options.padding as usize) as i32;
+    let index = Index::read(&input)?;
+    let group_source = layout::group_source(job)?;
+    let rules = Rules::read(&group_source, &index, &input, resolution)?;
+    let charts = &index.charts;
     let name = p["uv_channel"]
         .as_str()
         .or(input.uv_channel.as_deref())
         .unwrap_or("uv0")
         .to_owned();
+    let mut history = history::History::load(job, &input, &index, resolution, &name)?;
+    let atlas = history::solve(
+        &index,
+        &rules,
+        &options,
+        border,
+        history.as_mut(),
+        p["reuse"] == "occupancy",
+    )?;
+    let mut cursor = vec![0usize; charts.len()];
+    for (&i, tri) in index.reverse.iter().zip(input.corners.chunks_exact_mut(3)) {
+        for point in tri {
+            *point = (atlas.stored[i].points[cursor[i]] / dims(resolution)).to_array();
+            cursor[i] += 1;
+        }
+    }
     input.normalize(&name, resolution);
-    let report = Report::new(
+    let mut report = Report::new(
         json!({"triangles":input.chart_ids.len(),"charts":charts.len(),"uv_channel":name,"fill_percent":atlas.fill_percent}),
     );
+    if let Some(h) = &history {
+        h.write(&index, &input, dir, options.padding, &mut report)?
+    }
+    if !rules.groups.is_empty() || p["preview_svg"] == true || history.is_some() {
+        let audit = rules.audit(&input, &options, border, &mut report)?;
+        if let Some(problem) = report.diagnostics.first() {
+            return Err(Failure::runtime(
+                "LAYOUT_CHECK_FAILED",
+                "Stored UVs failed a layout constraint",
+            )
+            .target(problem.clone()));
+        }
+        report.result["attempts"] = json!(atlas.attempts);
+        rules.write(dir, &input, &audit, p["preview_svg"] == true, &mut report)?;
+    }
     input.write(dir, report)
 }

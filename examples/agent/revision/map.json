@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "map",
+  "inputs": {"mesh":"panel.obj"},
+  "params": {"mapping":"plane","split_materials":true},
+  "output_dir": "../out/revision/map"
+}

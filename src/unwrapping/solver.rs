@@ -278,6 +278,55 @@ pub(super) fn acceptable(
         .is_ok_and(|audit| audit.is_valid())
 }
 
+pub(super) fn metric_gradients(face: &Face) -> [DVec2; 3] {
+    let q = face.local;
+    let u = DVec2::new(face.inv_len, -q.x / (face.len * q.y));
+    let v = DVec2::new(0., 1. / q.y);
+    [-u - v, u, v]
+}
+
+pub(super) fn metric_step(
+    gradient: &mut [DVec2],
+    diag: &[f64],
+    apply: impl Fn(&[DVec2], &mut [DVec2]),
+    token: &AtomicBool,
+) {
+    let n = gradient.len();
+    let mut buffers = PcgBuffers {
+        residual: gradient.to_vec(),
+        direction: vec![DVec2::ZERO; n],
+        product: vec![DVec2::ZERO; n],
+    };
+    gradient.fill(DVec2::ZERO);
+    solve_pcg::<false, _>(gradient, diag, &mut buffers, 8, 1e-9, apply, token)
+}
+
+pub(super) fn add_laplacian(
+    indices: [usize; 3],
+    g: [DVec2; 3],
+    w: f64,
+    x: &[DVec2],
+    y: &mut [DVec2],
+) {
+    apply_row(indices, g, w, x, y, false)
+}
+fn apply_row(indices: [usize; 3], g: [DVec2; 3], w: f64, x: &[DVec2], y: &mut [DVec2], rhs: bool) {
+    let mut u = DVec2::ZERO;
+    let mut v = DVec2::ZERO;
+    for k in 0..3 {
+        u += x[indices[k]] * g[k].x;
+        v += x[indices[k]] * g[k].y
+    }
+    if rhs {
+        let r = (u - v.perp()).normalize_or_zero();
+        u = r - u;
+        v = r.perp() - v
+    }
+    for k in 0..3 {
+        y[indices[k]] += (u * g[k].x + v * g[k].y) * w
+    }
+}
+
 // Minimize metric error after the conformal solve. Fit one proper rotation per
 // face and solve two Poisson equations together, fixing just the translation.
 // Keep the earlier parameterization if the new one introduces any invalid face.
@@ -315,11 +364,7 @@ pub(super) fn refine_metric(
     rows.reserve(patch.ids.len());
     for (&i, &indices) in patch.ids.iter().zip(&patch.indices) {
         let face = &faces[i];
-        let len = face.len;
-        let q = face.local;
-        let u = DVec2::new(face.inv_len, -q.x / (len * q.y));
-        let v = DVec2::new(0., 1. / q.y);
-        let gradients = [-u - v, u, v];
+        let gradients = metric_gradients(face);
         for j in 0..3 {
             diag[indices[j]] += face.area * gradients[j].length_squared()
         }
@@ -329,20 +374,7 @@ pub(super) fn refine_metric(
     let apply = |x: &[DVec2], y: &mut [DVec2], rhs: bool| {
         y.fill(DVec2::ZERO);
         for &(indices, g, w) in rows.iter() {
-            let mut u = DVec2::ZERO;
-            let mut v = DVec2::ZERO;
-            for k in 0..3 {
-                u += x[indices[k]] * g[k].x;
-                v += x[indices[k]] * g[k].y
-            }
-            if rhs {
-                let r = (u - v.perp()).normalize_or_zero();
-                u = r - u;
-                v = r.perp() - v
-            }
-            for k in 0..3 {
-                y[indices[k]] += (u * g[k].x + v * g[k].y) * w
-            }
+            apply_row(indices, g, w, x, y, rhs);
         }
         y[0] = DVec2::ZERO;
     };

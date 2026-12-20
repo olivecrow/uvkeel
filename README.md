@@ -45,7 +45,7 @@ Download the [Windows x64 ZIP](https://github.com/olivecrow/uvkeel/releases/down
 .\uvkeel.exe check --request examples/agent/check.json --json
 ```
 
-Expect `passed: true` on two triangles with 4 px padding. Files are under `examples/agent/out/`. To repeat, copy the [three inputs](examples/agent/) into a fresh directory. See the [agent quick start](AGENT.md) for checking your own OBJ.
+Expect `passed: true` on two triangles with 4 px padding. Files are under `examples/agent/out/`. To repeat, copy the [example inputs](examples/agent/) into a fresh directory without `out/`. See the [agent quick start](AGENT.md) for checking your own OBJ.
 
 For source builds, use Rust 1.94.1 or newer and `cargo build --locked --release -p uvkeel`. Use the executable in `target/release`. Add its directory to PATH for commands written as `uvkeel`. Compare `release_tag` in discovery to identify a packaged beta. The CLI version, native ABI and job interface have independent versions.
 
@@ -68,14 +68,24 @@ Use `-- --plot` to print the triangle coordinates. The layout can vary with the 
 
 ## Choose your starting point
 
-| You have | Use | Result |
-| --- | --- | --- |
-| Triangle corners in 3D | [Unwrap](src/unwrapping/mod.rs) | Local UVs in corner order and one chart ID per triangle |
-| An indexed mesh with explicit seams | [Map](examples/manual_seam.rs) | Per-corner UVs, chart assignments and mapping statistics |
-| Existing islands | [Pack](src/packing/mod.rs) | A rotation, uniform scale and offset per chart |
-| A finished atlas | [Validate](src/validation.rs) | Overlaps, insufficient gaps, collapsed faces and bounds violations |
+A chart is one UV island. An atlas holds the packed islands in one texture. Check `operations` in `uvkeel describe --json` before using these jobs. Some require a source build.
 
-For an existing layout, packing retains each island’s internal shape. For a new layout, mapping also supports planar, box, cylindrical and spherical projection, quad strips, density adjustment, trim placement and intentional stacks.
+| Goal | Job | Expected result |
+| --- | --- | --- |
+| Flatten a 3D mesh | [`unwrap`](docs/features/unwrap.md) | Local charts in corner order. Different charts may overlap. |
+| Project a mesh or reuse its UVs | [`map`](docs/features/map.md) | Normalized UVs and chart IDs. Placement may still be needed. |
+| Find a bad chart | [`quality`](docs/features/quality.md) | Flips, collapse and internal overlap. A matching mesh adds distortion. |
+| Inspect a seam | [`shared`](docs/features/shared.md) | Matching vertices or edges by index, XYZ or UV. No writes. |
+| Limit a later edit | [`select`](docs/features/select.md) | Saved vertices or edges. UVs stay in place. |
+| Explain a fixed vertex | [`vertex_locks`](docs/features/vertex_locks.md) | Per-vertex locks for a planned relaxation. No writes. |
+| Improve existing UVs | [`relax`](docs/features/relax.md) | Accepted edits and a before/after report. |
+| Fit islands into a tile | [`pack`](docs/features/pack.md) | A 0–1 atlas with pixel margins. Each island keeps its shape. |
+| Test the saved atlas | [`check`](docs/features/check.md) | Overlap, collapsed triangles, bounds and gap violations. |
+| Locate covered pixels | [`regions`](docs/features/regions.md) | Pixel spans, parts, materials, neighbors and chart transforms. |
+
+[Revise a chart](docs/revisions.md) before packing. [Compare group layouts](docs/cli.md#group-packing) for rows, grain direction or fixed coordinates. [Reuse an atlas](docs/revisions.md#reuse-and-rebake) to limit movement and identify rebake areas.
+
+For indexed geometry, see the [Rust seam example](examples/manual_seam.rs). The [mapping library](docs/integration.md) also supports trim placement and intentional stacking.
 
 ## Use the library
 

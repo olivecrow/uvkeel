@@ -1,0 +1,6 @@
+{
+  "interface_version": 1,
+  "request_id": "final-quality",
+  "inputs": {"mesh":"panel.obj","charts":"../out/revision/atlas/charts.json"},
+  "params": {}
+}

@@ -1,0 +1,6 @@
+{
+  "interface_version":1,
+  "request_id":"boards-check",
+  "inputs":{"charts":"group-out/charts.json","reference_charts":"group-charts.json","groups":"groups.json"},
+  "params":{"padding_px":8,"border_px":4}
+}

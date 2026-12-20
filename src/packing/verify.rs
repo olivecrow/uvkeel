@@ -4,7 +4,7 @@ use crate::{
     check_cancel,
     error::Result,
     types::{Placement, UvChart},
-    validation::{UvTriangle, ValidationOptions, validate},
+    validation::{UvTriangle, ValidationOptions, validate_with_border},
 };
 use glam::DVec2;
 use std::sync::atomic::AtomicBool;
@@ -13,6 +13,7 @@ pub(super) fn verify_float32_layout(
     charts: &[UvChart],
     placements: &[Placement],
     options: &PackOptions,
+    border: f64,
     token: &AtomicBool,
 ) -> Result<Option<f64>> {
     let dimensions = DVec2::new(options.width as f64, options.height as f64);
@@ -44,7 +45,7 @@ pub(super) fn verify_float32_layout(
             });
         }
     }
-    let audit = validate(
+    let audit = validate_with_border(
         &triangles,
         &ValidationOptions {
             width: dimensions.x,
@@ -53,6 +54,7 @@ pub(super) fn verify_float32_layout(
             max_examples: 0,
             ..Default::default()
         },
+        border,
         None,
         token,
     )?;

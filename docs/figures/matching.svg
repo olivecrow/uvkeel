@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="272" viewBox="0 0 800 272" role="img" aria-labelledby="title desc">
+<title id="title">One edge, two coordinate comparisons</title><desc id="desc">In the duplicate-index sample, edge 0 matches reversed edge 6 at the same XYZ endpoints. Edge 12 lies on a separate surface but uses the same UV endpoints as edge 0. Arrows are offset for visibility.</desc>
+<rect x="0" y="0" width="800" height="272" fill="#0e202a" rx="12"/>
+<g stroke-linejoin="round">
+<path d="M400 20V252" fill="none" stroke="#345261" stroke-width="1"/>
+<text x="200" y="32" font-size="19" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Same XYZ endpoints</text>
+<rect x="62" y="60" width="109" height="74" fill="#174a4a" stroke="#79e4c2"/>
+<path d="M171 134L62 134L62 208Z" fill="#60492c" stroke="#ffcb7a" stroke-width="1"/>
+<path d="M341 84L232 84L232 158Z" fill="#263e50" stroke="#8bc6fa" stroke-width="1"/>
+<text x="116.5" y="101" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Plate</text>
+<path d="M88.15 129H140.85" fill="none" stroke="#79e4c2" stroke-width="3"/>
+<path d="M144.85 129l-10 -5v10Z" fill="#79e4c2" stroke="#79e4c2" stroke-width="0.4"/>
+<text x="44" y="130" font-size="18" fill="#79e4c2" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">0</text>
+<path d="M144.85 139H92.15" fill="none" stroke="#ffcb7a" stroke-width="3"/>
+<path d="M88.15 139l10 -5v10Z" fill="#ffcb7a" stroke="#ffcb7a" stroke-width="0.4"/>
+<text x="44" y="151" font-size="18" fill="#ffcb7a" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">6</text>
+<path d="M314.85 89H262.15" fill="none" stroke="#8bc6fa" stroke-width="3"/>
+<path d="M258.15 89l10 -5v10Z" fill="#8bc6fa" stroke="#8bc6fa" stroke-width="0.4"/>
+<text x="214" y="101" font-size="18" fill="#8bc6fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">12</text>
+<text x="200" y="249" font-size="17" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">position_3d matches 0 and 6</text>
+<text x="600" y="32" font-size="19" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Same UV endpoints</text>
+<rect x="467" y="94" width="84" height="84" fill="#174a4a" stroke="#79e4c2"/>
+<path d="M761 94L677 94L677 178Z" fill="#60492c" stroke="#ffcb7a" stroke-width="1"/>
+<path d="M551 178L467 178L467 199Z" fill="#263e50" stroke="#8bc6fa" stroke-width="1"/>
+<text x="509" y="140" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Plate</text>
+<path d="M487.4 173H526.6" fill="none" stroke="#79e4c2" stroke-width="3"/>
+<path d="M530.6 173l-10 -5v10Z" fill="#79e4c2" stroke="#79e4c2" stroke-width="0.4"/>
+<text x="449" y="174" font-size="18" fill="#79e4c2" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">0</text>
+<path d="M740.6 99H701.4" fill="none" stroke="#ffcb7a" stroke-width="3"/>
+<path d="M697.4 99l10 -5v10Z" fill="#ffcb7a" stroke="#ffcb7a" stroke-width="0.4"/>
+<text x="659" y="111" font-size="18" fill="#ffcb7a" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">6</text>
+<path d="M530.6 183H491.4" fill="none" stroke="#8bc6fa" stroke-width="3"/>
+<path d="M487.4 183l10 -5v10Z" fill="#8bc6fa" stroke="#8bc6fa" stroke-width="0.4"/>
+<text x="449" y="195" font-size="18" fill="#8bc6fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">12</text>
+<text x="600" y="249" font-size="17" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">position_uv matches 0 and 12</text>
+</g></svg>

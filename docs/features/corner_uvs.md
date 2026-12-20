@@ -1,7 +1,9 @@
-# Keep UV seams
+# Read per-corner UV coordinates
 
-Associate each triangle with three ordered UV corners.
+Each triangle has three ordered UV pairs. A mesh vertex can have a different UV on each seam side.
 
-Inspect [two.json](../../examples/agent/two.json). Keep a chart ID per triangle and three UV entries in winding order. A position can have multiple UVs. Preserve splits on export and recheck rounded values. A bare OBJ uses uv0.
+In [two.json](../../examples/agent/two.json), the two entries in `chart_ids` correspond to six entries in `corners`. Flat corner `3 × triangle_id + k` is local corner `k` for `k` from 0 to 2.
 
-[All features](../usage.md) · [Return a bound UV channel](uv_attachment.md) · [Verify the final atlas](check.md)
+Keep face and corner order across mesh and chart files. Reordering positions alone cannot recover split UVs.
+
+[All features](../usage.md) · [Look up matching vertices or edges](shared.md) · [Return UVs to the source mesh](uv_attachment.md)

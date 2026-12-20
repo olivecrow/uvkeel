@@ -1,7 +1,11 @@
-# Set a CPU search budget
+# Limit the CPU packing search
 
-Control how long the packer searches without a graphics device.
+Limit packing time, attempts and CPU workers. A fill target can stop the search early.
 
-For a repeatable comparison set `workers:1`, `seed:37` and `max_attempts:24`. Keep input order fixed. With zero attempts the time budget controls search. Verification can take additional time. Compare verified layouts at the same dimensions and gaps.
+The small [example](../../examples/agent/pack.json) uses one worker and a 24-attempt cap. A large atlas can stop below its fill goal with that cap.
 
-[All features](../usage.md) · [Pack an atlas](pack.md) · [Verify the final atlas](check.md)
+For a 75% goal with ten seconds of search time, use `{"target_percent":75,"max_seconds":10,"max_attempts":0}` in `params`. Zero removes the attempt cap. The target can stop the search early. Validation adds time.
+
+Check `result.fill_percent` even after exit 0. For comparisons, keep the input, seed, worker count, dimensions and margins fixed.
+
+[All features](../usage.md) · [Fit charts into one atlas](pack.md) · [Verify a saved atlas](check.md)

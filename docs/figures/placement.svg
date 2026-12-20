@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="856" height="240" viewBox="0 0 856 240" role="img" aria-labelledby="title desc">
+<title id="title">Rotation fixed in every placement</title><desc id="desc">The three jobs keep the same orientation. Free places charts 1 and 2 independently. Preserve scales their arrangement as a unit. Pinned leaves both at their input coordinates. Chart 3 remains free.</desc>
+<rect x="0" y="0" width="856" height="240" fill="#0e202a" rx="12"/>
+<g stroke-linejoin="round">
+<text x="111.5" y="31" font-size="19" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Input</text>
+<rect x="14" y="48" width="195" height="146.25" fill="#142f3b" stroke="#345261" rx="2"/>
+<rect x="32.28" y="95.23" width="30.47" height="45.7" fill="#174a4a" stroke="#79e4c2" rx="1" stroke-width="1.6"/>
+<text x="47.52" y="123.58" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">1</text>
+<rect x="79.51" y="95.23" width="24.38" height="27.42" fill="#60492c" stroke="#ffcb7a" rx="1" stroke-width="1.6"/>
+<text x="91.7" y="114.44" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">2</text>
+<rect x="137.4" y="95.23" width="42.66" height="86.84" fill="#263e50" stroke="#b6cdd7" rx="1" stroke-width="1.6"/>
+<text x="158.73" y="144.14" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">3</text>
+<text x="111.5" y="222" font-size="16" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">Charts 1 + 2 grouped</text>
+<text x="322.5" y="31" font-size="19" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">free</text>
+<rect x="225" y="48" width="195" height="146.25" fill="#142f3b" stroke="#345261" rx="2"/>
+<rect x="300.72" y="117.48" width="48.64" height="72.96" fill="#174a4a" stroke="#79e4c2" rx="1" stroke-width="1.6"/>
+<text x="325.04" y="159.46" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">1</text>
+<rect x="300.72" y="69.89" width="38.91" height="43.78" fill="#60492c" stroke="#ffcb7a" rx="1" stroke-width="1.6"/>
+<text x="320.18" y="97.27" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">2</text>
+<rect x="228.81" y="51.81" width="68.1" height="138.63" fill="#263e50" stroke="#b6cdd7" rx="1" stroke-width="1.6"/>
+<text x="262.86" y="126.63" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">3</text>
+<text x="322.5" y="222" font-size="16" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">Move independently</text>
+<text x="533.5" y="31" font-size="19" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">preserve</text>
+<rect x="436" y="48" width="195" height="146.25" fill="#142f3b" stroke="#345261" rx="2"/>
+<rect x="511.88" y="117.48" width="48.64" height="72.96" fill="#174a4a" stroke="#79e4c2" rx="1" stroke-width="1.6"/>
+<text x="536.2" y="159.46" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">1</text>
+<rect x="587.28" y="117.48" width="38.91" height="43.78" fill="#60492c" stroke="#ffcb7a" rx="1" stroke-width="1.6"/>
+<text x="606.73" y="144.87" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">2</text>
+<rect x="439.81" y="51.81" width="68.1" height="138.63" fill="#263e50" stroke="#b6cdd7" rx="1" stroke-width="1.6"/>
+<text x="473.86" y="126.63" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">3</text>
+<text x="533.5" y="222" font-size="16" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">Scale as a pair</text>
+<text x="744.5" y="31" font-size="19" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">pinned</text>
+<rect x="647" y="48" width="195" height="146.25" fill="#142f3b" stroke="#345261" rx="2"/>
+<rect x="665.28" y="95.23" width="30.47" height="45.7" fill="#174a4a" stroke="#79e4c2" rx="1" stroke-width="1.6"/>
+<text x="680.52" y="123.58" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">1</text>
+<rect x="712.51" y="95.23" width="24.38" height="27.42" fill="#60492c" stroke="#ffcb7a" rx="1" stroke-width="1.6"/>
+<text x="724.7" y="114.44" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">2</text>
+<rect x="740.81" y="51.81" width="68.1" height="138.63" fill="#263e50" stroke="#b6cdd7" rx="1" stroke-width="1.6"/>
+<text x="774.85" y="126.63" font-size="16" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">3</text>
+<text x="744.5" y="222" font-size="16" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">Keep exact UVs</text>
+</g></svg>

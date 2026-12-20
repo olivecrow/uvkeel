@@ -1,7 +1,9 @@
-# Run file jobs
+# Run a job from a JSON file
 
-Supply a UTF-8 request and keep large buffers on disk.
+Paths start beside the job file. Writes go to a new folder with a keel_result.json manifest.
 
-Run `uvkeel pack --request examples/agent/pack.json --json`. Paths resolve from the request file. Each nested descriptor owns its own paths. Choose a fresh output directory. Read relative artifact names and the completion manifest before continuing.
+Run `uvkeel pack --request examples/agent/pack.json --json` from the source root. The job reads `two.json` beside the request. Its destination is `examples/agent/out/`.
 
-[All features](../usage.md) · [Read a request from stdin](stdin.md) · [Pack an atlas](pack.md)
+For `work/job.json`, `output_dir:"edit"` writes to `work/edit`. With stdin, `edit` starts in the working directory. For restricted writes, specify an absolute path inside the allowed folder. Reusing a folder returns `OUTPUT_EXISTS`.
+
+[All features](../usage.md) · [Send one JSON request through stdin](stdin.md) · [Fit charts into one atlas](pack.md)

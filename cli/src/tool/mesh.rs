@@ -16,6 +16,8 @@ pub struct Mesh {
     pub tex_indices: Vec<u32>,
     pub materials: Vec<String>,
     pub slots: Vec<u32>,
+    pub parts: Vec<String>,
+    pub part_ids: Vec<u32>,
 }
 fn index(token: &str, count: usize) -> Result<u32> {
     let raw = token.parse::<i64>().map_err(|_| bad("Invalid OBJ index"))?;
@@ -48,6 +50,9 @@ impl Mesh {
         let mut tex = Vec::new();
         let mut normals = 0usize;
         let mut material = String::new();
+        let mut part = String::new();
+        let mut object = String::new();
+        let mut parts = HashMap::new();
         let mut slots = HashMap::new();
         for (line, raw) in src.lines().enumerate() {
             if line % 8192 == 0 {
@@ -75,6 +80,12 @@ impl Mesh {
                         (mesh.materials.len() - 1) as u32
                     });
                     mesh.slots.push(slot);
+                    let name = if part.is_empty() { &object } else { &part };
+                    let id = *parts.entry(name.clone()).or_insert_with(|| {
+                        mesh.parts.push(name.clone());
+                        (mesh.parts.len() - 1) as u32
+                    });
+                    mesh.part_ids.push(id);
                     for v in values {
                         let mut parts = v.split('/');
                         mesh.indices
@@ -92,7 +103,12 @@ impl Mesh {
                         }
                     }
                 }
-                "o" | "g" | "s" | "mtllib" => (),
+                "o" => {
+                    object = values.join(" ");
+                    part.clear()
+                }
+                "g" => part = values.join(" "),
+                "s" | "mtllib" => (),
                 _ => {
                     return Err(bad(format!(
                         "Unsupported OBJ directive on line {}",
@@ -138,6 +154,37 @@ impl Mesh {
             return Err(bad("Seam must use an existing zero-based mesh edge"));
         }
         Ok(mask)
+    }
+    // An adjacent face may live outside a chart-local solve. Mark every
+    // incident side, including split UVs and non-manifold edges.
+    pub fn lock_material_edges(&self, mask: &mut [u8]) -> Result<()> {
+        if self.materials.len() < 2 {
+            return Ok(());
+        }
+        let edge = |t: &[u32], k: usize| {
+            let (a, b) = (t[k], t[(k + 1) % 3]);
+            (a.min(b), a.max(b))
+        };
+        let mut slots = HashMap::new();
+        for (i, tri) in self.indices.chunks_exact(3).enumerate() {
+            if i % 8192 == 0 {
+                check_cancel()?
+            }
+            for k in 0..3 {
+                let first = slots.entry(edge(tri, k)).or_insert(Some(self.slots[i]));
+                if *first != Some(self.slots[i]) {
+                    *first = None
+                }
+            }
+        }
+        for (i, tri) in self.indices.chunks_exact(3).enumerate() {
+            for k in 0..3 {
+                if slots[&edge(tri, k)].is_none() {
+                    mask[i] |= 1 << k
+                }
+            }
+        }
+        Ok(())
     }
     // PolyKeel emits one vt per corner even when both sides share the same UV.
     // Ordinary OBJ files can deliberately split UV indices at a coincident seam.

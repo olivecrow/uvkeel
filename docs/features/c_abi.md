@@ -1,7 +1,9 @@
-# Call the C ABI
+# Call the native library from C or C++
 
-Use the optional Windows native library with a matching header.
+The Windows x64 DLL fills caller-owned buffers for unwrap, map, pack and validation.
 
-Build the [C example](../../examples/validate.c) with the [header](../../include/uv_tools.h) and matching import library. Check `uv_tools_version() == 0x00010002u` before sharing buffers. Expect triangle check 0. See [C buffer requirements](../integration.md#c-buffer-reference).
+Build the [C example](../../examples/validate.c) with the [header](../../include/uv_tools.h) and matching import library. Keep the DLL beside the caller. Check `uv_tools_version() == 0x00010002u` before sharing buffers.
 
-[All features](../usage.md) · [Call the Rust library](rust.md) · [Keep UV seams](corner_uvs.md)
+Expect `triangle check 0`. A successful function call can still report UV violations. See [C buffers and statuses](../integration.md#c-buffer-reference).
+
+[All features](../usage.md) · [Call the UV algorithms in Rust](rust.md) · [Read per-corner UV coordinates](corner_uvs.md)

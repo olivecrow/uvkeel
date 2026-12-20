@@ -1,0 +1,11 @@
+{
+  "interface_version": 1,
+  "request_id": "placement-check",
+  "inputs": {"charts":"../out/placement/pinned/charts.json","reference_charts":"blocks.json"},
+  "params": {
+    "resolution_px": [256,192],
+    "padding_px": 5,
+    "rotation": "fixed",
+    "groups": [{"name":"pair","charts":[1,2],"layout":"pinned","rotation":"fixed"}]
+  }
+}

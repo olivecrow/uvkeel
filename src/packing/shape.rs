@@ -44,6 +44,7 @@ fn rotated_bounds(hull: &[DVec2], rotation: DVec2) -> (DVec2, DVec2) {
 }
 
 pub(super) struct PreparedChart {
+    pub rotation: RotationMode,
     pub points: Vec<DVec2>,
     hull: Vec<DVec2>,
     rot: DVec2,
@@ -77,9 +78,16 @@ impl PreparedChart {
             }
             area += twice * 0.5;
         }
-        let mut hull = convex_hull(&points);
+        // Fixed and quarter-turn groups are rebuilt for each pixel-gap
+        // proposal. Their axis-aligned bounds need no convex hull or sort.
+        let mut hull = if rotation == RotationMode::Auto {
+            convex_hull(&points)
+        } else {
+            Vec::new()
+        };
         let mut rot = DVec2::X;
-        let (mut min, mut size) = rotated_bounds(&hull, rot);
+        let (mut min, mut size) =
+            rotated_bounds(if hull.is_empty() { &points } else { &hull }, rot);
         if rotation == RotationMode::Auto {
             // Sample hull edge orientations for the minimum-area box.
             for i in (0..hull.len()).step_by((hull.len() / 256).max(1)) {
@@ -95,6 +103,7 @@ impl PreparedChart {
             *point = (rot.rotate(*point) - min).max(DVec2::ZERO);
         }
         Ok(Self {
+            rotation,
             points,
             hull,
             rot: rot * chart.weight,

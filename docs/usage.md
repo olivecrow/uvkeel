@@ -1,37 +1,71 @@
 # UVKeel feature index
 
-Choose a task below. Use `uvkeel describe --json` to check the installed build. Only names in `operations` are one-shot jobs. Use the matching source build for development features. A published archive can have fewer capabilities.
+Run `uvkeel describe --json` first. Use a name with `uvkeel <name> --request job.json --json` only when it appears in `operations`. Each job reads files and leaves its inputs intact. Older packages may support fewer jobs.
+
+A **chart** is one UV island. An **atlas** is the texture tile shared by the packed charts. **Local** charts have separate coordinate systems. **Normalized** UVs use the texture width and height as units. They can still need packing.
+
+[Quick start](../AGENT.md) · [Build and download](../README.md) · [File formats](cli.md) · [Worked example](revisions.md)
+
+## Inspect the installed build
+
+- [`describe`](features/describe.md) — Lists jobs and options. Each job schema shows inputs, defaults, outputs and file writes.
 
 ```sh
+uvkeel describe check --schema --json
 uvkeel describe --features --json
 uvkeel describe --feature check --json
-uvkeel describe check --schema --json
 ```
 
-The first two commands require `documentation` in discovery. They work offline with just the binary. The third returns the request and result schemas.
+The last two commands require `documentation` in discovery. The guide list labels each entry as an `operation`, `capability`, `command` or `library`. The text is embedded in the executable.
 
-[Quick start](../AGENT.md) · [Build and download](../README.md) · [File formats](cli.md)
+## Choose a job
 
-## Terminal and data
+| Job | What it does |
+| --- | --- |
+| [`unwrap`](features/unwrap.md) | Flattens a mesh into local UV charts in charts.json. Charts may overlap. |
+| [`map`](features/map.md) | Projects, unfolds or reuses mesh UVs. Every method writes normalized coordinates. |
+| [`quality`](features/quality.md) | Finds flips, collapsed faces and overlap per chart. Add a mesh for distortion. |
+| [`shared`](features/shared.md) | Lists matching vertices or edges by index, XYZ or UV. Writes no files. |
+| [`select`](features/select.md) | Saves vertices or edges to selection.json for relax. UVs stay in place. |
+| [`vertex_locks`](features/vertex_locks.md) | Shows why each UV vertex would be fixed during relax. Writes no files. |
+| [`relax`](features/relax.md) | Tries to reduce distortion on selected UVs. Saves UVs and a report. |
+| [`pack`](features/pack.md) | Fits whole charts into one 0–1 atlas with pixel gaps. Writes charts.json. |
+| [`check`](features/check.md) | Checks atlas bounds, overlap, collapsed faces and pixel gaps. |
+| [`regions`](features/regions.md) | Exports chart masks, parts, materials and transforms to regions.json. |
 
-- [`describe`](features/describe.md) — Read the capability list and fetch individual schemas.
-- [`file_jobs`](features/file_jobs.md) — Supply a UTF-8 request and keep large buffers on disk.
-- [`stdin`](features/stdin.md) — Send one request and close the stream.
-- [`cpu`](features/cpu.md) — Control how long the packer searches without a graphics device.
-- [`corner_uvs`](features/corner_uvs.md) — Associate each triangle with three ordered UV corners.
-- [`uv_attachment`](features/uv_attachment.md) — Carry part identity and ordered corners through a handoff.
+Use `quality` to diagnose a chart, `shared` to inspect specific elements, `select` to save the edit scope, `vertex_locks` to inspect constraints and `relax` to change existing UVs. Repeat before `pack`. Run `check` on the saved atlas and `quality` again after rounding.
 
-## Generate and measure
+## Capabilities used by jobs
 
-- [`unwrap`](features/unwrap.md) — Generate chart-local coordinates before global packing.
-- [`map`](features/map.md) — Choose a mapping method and explicit seam constraints.
+These names describe data or options. Follow the link for a request that uses each one.
 
-## Layout and margins
+### Request and mesh conventions
 
-- [`pack`](features/pack.md) — Place islands and write normalized Float32 coordinates.
-- [`check`](features/check.md) — Check stored coordinates, overlap, collapse, bounds and spacing.
+- [`file_jobs`](features/file_jobs.md) — Paths start beside the job file. Writes go to a new folder with a keel_result.json manifest.
+- [`stdin`](features/stdin.md) — Reads one request and returns one JSON reply. Paths start at the working directory.
+- [`corner_uvs`](features/corner_uvs.md) — Each triangle has three ordered UV pairs. A mesh vertex can have a different UV on each seam side.
+- [`uv_attachment`](features/uv_attachment.md) — A mesh handoff adds uv_attachment.json for normalized UVs, with source part and corner IDs.
+
+### Inspection and editing options
+
+- [`chart_quality`](features/chart_quality.md) — With a mesh, quality reports the worst face and surface area above each distortion limit.
+- [`shared_elements`](features/shared_elements.md) — By default, shared and select match exact XYZ. Both edge endpoints must match, in either order.
+- [`element_selection`](features/element_selection.md) — A saved selection restricts relax to chosen vertices or edge endpoints. Locks still apply.
+- [`selective_relax`](features/selective_relax.md) — Relax fixes boundaries by default. Pins can lock a mesh vertex or one UV copy.
+
+### Packing and verification options
+
+- [`pack_groups`](features/pack_groups.md) — Pack can arrange rows, columns or grids, move charts together, or fit them independently.
+- [`pinned_charts`](features/pinned_charts.md) — Pack keeps pinned charts at their original UVs and places other charts around them.
+- [`border_px`](features/border_px.md) — Pack, check and regions use border_px at tile edges and padding_px between charts.
+- [`cpu`](features/cpu.md) — Limit packing time, attempts and CPU workers. A fill target can stop the search early.
+- [`layout_svg`](features/layout_svg.md) — Pack can add a color preview in layout.svg and placement metrics in layout.json.
+- [`layout_check`](features/layout_check.md) — Adding reference_charts to check verifies shape, rotation, density, alignment and pins.
+- [`layout_reuse`](features/layout_reuse.md) — Stable packing preserves unchanged UVs. Occupancy mode may move them to improve fill.
+- [`layout_changes`](features/layout_changes.md) — Pack with history writes changes.json with displacement and areas to clear or rebake.
+- [`uv_regions`](features/uv_regions.md) — In regions.json, pixel spans give exact coverage. Bounding boxes can include empty pixels.
 
 ## Library interfaces
 
-- [`rust`](features/rust.md) — Use the CPU library without starting a CLI process.
-- [`c_abi`](features/c_abi.md) — Use the optional Windows native library with a matching header.
+- [`rust`](features/rust.md) — Call uv_tools with mesh and UV buffers to get results in memory without launching the CLI.
+- [`c_abi`](features/c_abi.md) — The Windows x64 DLL fills caller-owned buffers for unwrap, map, pack and validation.

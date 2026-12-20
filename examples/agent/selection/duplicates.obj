@@ -1,0 +1,41 @@
+# Metres. A two-face plate, a duplicate-index return, a near miss and an unrelated UV stack.
+o Sample
+g Plate
+usemtl Steel
+v 0 0 0
+v 1 0 0
+v 0 1 0
+v 1 1 0
+vt 0.1 0.1
+vt 0.3 0.1
+vt 0.1 0.3
+vt 0.3 0.3
+f 1/1 2/2 3/3
+f 2/2 4/4 3/3
+g Return
+usemtl Copper
+v 1 0 0
+v -0 0 0
+v 0 -1 0
+vt 0.8 0.3
+vt 0.6 0.3
+vt 0.6 0.1
+f 5/5 6/6 7/7
+g Near
+usemtl Rubber
+v 0 -0 0
+v 1.00000001 0 0
+v 0 0 1
+vt 0.1 0.5
+vt 0.3 0.5
+vt 0.1 0.7
+f 8/8 9/9 10/10
+g Stacked
+usemtl Paint
+v 1 0 2
+v 0 0 2
+v 0 -1 2
+vt 0.3 0.1
+vt 0.1 0.1
+vt 0.1 0.05
+f 11/11 12/12 13/13

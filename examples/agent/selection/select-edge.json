@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "select-edge",
+  "inputs": {"mesh":"duplicates.obj","chart_ids":"islands.json"},
+  "params": {"resolution_px":[2048,1024],"edge_corners":[0],"include_shared":true},
+  "output_dir": "../out/selection/edge"
+}

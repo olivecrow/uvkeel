@@ -1,7 +1,9 @@
-# Call the Rust library
+# Call the UV algorithms in Rust
 
-Use the CPU library without starting a CLI process.
+Call uv_tools with mesh and UV buffers to get results in memory without launching the CLI.
 
-Run `cargo run --release --locked --example atlas`. Inspect twelve charts and a complete check after rounding. Depend on package `uv-tools` and import `uv_tools`. See [buffer order](../integration.md#from-mesh-to-atlas).
+From a source checkout, run `cargo run --release --locked --example atlas`. Expect 12 charts and zero validation violations after rounding.
 
-[All features](../usage.md) · [Set a CPU search budget](cpu.md) · [Call the C ABI](c_abi.md)
+Depend on package `uv-tools` and import `uv_tools`. Keep corner order and inspect the validation report. See [library entry points](../integration.md#from-mesh-to-atlas).
+
+[All features](../usage.md) · [Call the native library from C or C++](c_abi.md) · [Read per-corner UV coordinates](corner_uvs.md)

@@ -1,0 +1,6 @@
+{
+  "interface_version": 1,
+  "request_id": "locks",
+  "inputs": {"mesh":"panel.obj","charts":"raw.json"},
+  "params": {"charts":[7],"boundary":"fixed","pinned_vertices":[0],"iterations":64}
+}

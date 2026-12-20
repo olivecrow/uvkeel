@@ -20,7 +20,7 @@ use std::{
 pub type Result<T> = std::result::Result<T, Failure>;
 pub static CANCEL: AtomicBool = AtomicBool::new(false);
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const MAX_JOB_BYTES: u64 = 8 * 1024 * 1024;
+pub const MAX_JOB_BYTES: u64 = 8 * 1024 * 1024;
 
 #[derive(Debug)]
 pub struct Failure {
@@ -53,6 +53,10 @@ impl Failure {
     }
     pub fn native(mut self, code: impl Into<Value>) -> Self {
         self.details["native_code"] = code.into();
+        self
+    }
+    pub fn target(mut self, target: Value) -> Self {
+        self.details["target"] = target;
         self
     }
 }
@@ -194,6 +198,7 @@ fn dispatch(args: &[&str], out: &mut Value) -> Result<u8> {
         }
         let schema = tool::spec(selected).describe();
         *out = identity;
+        out["description"] = json!(catalog::summary(selected));
         out["operation"] = json!(selected);
         out.as_object_mut()
             .unwrap()
@@ -285,10 +290,12 @@ pub fn run() -> ExitCode {
     }
     if utf8 && (args == ["--help"] || args == ["-h"]) {
         println!(
-            "{} {VERSION}\n  describe --json\n  describe --features --json\n  describe --feature <name> --json\n  describe <op> --schema --json\n  <op> --request job.json|- --json\nOperations: {}",
-            tool::NAME,
-            tool::OPS.join(", ")
+            "{} {VERSION}\n  describe --json\n  describe --features --json\n  describe --feature <name> --json\n  describe <op> --schema --json\n  <op> --request job.json|- --json\n\nJobs",
+            tool::NAME
         );
+        for &op in tool::OPS {
+            println!("  {op:<8} {}", catalog::summary(op));
+        }
         return ExitCode::SUCCESS;
     }
     let mut out = json!({"interface_version":1,"tool":tool::NAME,"version":VERSION,

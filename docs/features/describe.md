@@ -1,7 +1,9 @@
-# Discover operations
+# Discover the installed commands and options
 
-Read the capability list and fetch individual schemas.
+Lists jobs and options. Each job schema shows inputs, defaults, outputs and file writes.
 
-Run `uvkeel describe --json` and require interface 1. Check the exact operation and feature needed. Use `uvkeel describe pack --schema --json` to see limits, options and writes. Keep CLI version, release tag and C ABI separate.
+Run `uvkeel describe --json`. Require `interface_version:1` and the operation in `operations`. Run `uvkeel describe pack --schema --json` to see its request, result and effects.
 
-[All features](../usage.md) · [Run file jobs](file_jobs.md) · [Set a CPU search budget](cpu.md)
+If `documentation` exists, `uvkeel describe --features --json` lists guides by kind. Read one with `uvkeel describe --feature pack --json`. These lookups work offline.
+
+[All features](../usage.md) · [Run a job from a JSON file](file_jobs.md) · [Send one JSON request through stdin](stdin.md)
