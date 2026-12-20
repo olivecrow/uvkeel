@@ -2,7 +2,7 @@
 
 **v1.0.0-beta.1 · JSON CLI, Rust and C · CPU · MIT**
 
-[All features](docs/usage.md) · [Agent quick start](AGENT.md) · [CLI](docs/cli.md) · [Rust and C](docs/integration.md) · [Comparison notes](docs/measurements.md)
+[All features](docs/usage.md) · [Agent quick start](AGENT.md) · [CLI](docs/cli.md) · [Rust and C](docs/integration.md) · [Comparison notes](docs/measurements.md) · [Benchmarks](#packing-benchmarks)
 
 UVKeel turns triangle meshes into charts, packs an atlas and checks the stored coordinates. Use one headless executable or call the library. No editor, graphics device or running service is required.
 
@@ -122,7 +122,15 @@ Expect `UVKeel ABI 0x00010002, triangle check 0`. The [header](include/uv_tools.
 
 ## Measurements
 
-In a [historical comparison](docs/measurements.md), an earlier Rust packer achieved higher median fill than UVPackmaster3 CUDA on three of four fixed layouts at a measured 4 px margin. CUDA led on the 1,215-island layout. The study used two source meshes and a previous build. It does not establish a performance ranking for this beta.
+### Packing benchmarks
+
+In four fixed layouts the **earlier UVKeel packer** finished sooner than both UVPackmaster3 backends. It filled more of the atlas than CUDA in three layouts. On the 1,215-island layout, CUDA filled **51.28%** versus **50.74%** for Rust.
+
+![Packing medians on four layouts. Rust took 5.04 to 5.08 s, UVPackmaster3 CUDA 5.64 to 11.27 s and CPU 5.84 to 33.59 s. Higher fill is better.](docs/benchmarks.svg)
+
+[Archive, exact values and settings](docs/measurements.md#packing-a-fixed-layout) · Rust 0.1.0 (ABI 2) and UVPackmaster3 3.4.4 on Windows x64, Ryzen 5 5600X and RTX 3070. Each median covers five runs with a five-second search setting. All 60 saved layouts passed the same 4 px clearance test. The first three layouts use the same sewing machine. These timings predate UVKeel 1.0.
+
+[Unwrapping at 66°](docs/measurements.md#unwrapping-the-sewing-machine) gave 611 islands and 1.0086 mean stretch for Rust versus 1,332 and 1.1210 for Blender 5.3.1 Smart UV. Blender finished its operator in 107.9 ms, including layout. Rust took 154.2 ms for unwrapping alone. Stretch closer to 1 is better.
 
 ## Limits
 

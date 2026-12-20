@@ -81,16 +81,18 @@ The Rust engine in these runs was **0.1.0, ABI 2**. UVKeel's beta source package
 
 ### Packing a fixed layout
 
-| Input | Islands | Rust CPU fill | UVPackmaster3 CUDA fill | Median seconds, Rust / CUDA |
-| --- | ---: | ---: | ---: | ---: |
-| Sewing · artist | 377 | 68.08% | 66.50% | 5.07 / 5.64 |
-| Sewing · Unity | 1,215 | 50.74% | **51.28%** | 5.07 / 6.12 |
-| Sewing · Smart UV | 1,576 | 56.13% | 54.73% | 5.08 / 6.09 |
-| HighRoof · planar | 7,273 | 64.83% | 62.25% | 5.04 / 11.27 |
+| Input | Islands | Rust CPU fill | UVPackmaster3 CUDA fill | UVPackmaster3 CPU fill | Median seconds, Rust / CUDA / UVPackmaster3 CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sewing · artist | 377 | 68.08% | 66.50% | 64.50% | 5.07 / 5.64 / 5.84 |
+| Sewing · Unity | 1,215 | 50.74% | **51.28%** | 50.11% | 5.07 / 6.12 / 20.79 |
+| Sewing · Smart UV | 1,576 | 56.13% | 54.73% | 54.73% | 5.08 / 6.09 / 18.45 |
+| HighRoof · planar | 7,273 | 64.83% | 62.25% | 62.25% | 5.04 / 11.27 / 33.59 |
+
+The [README chart](../README.md#packing-benchmarks) uses the archived `packing.csv` rows for `rust_auto5`, `p2000m5_cuda_5s_auto` and `p2000m5_cpu_5s_auto`. Values use the median `wall_ms` converted to seconds and median `fill` in percent.
 
 The table covers the four original fixed inputs from two meshes. Each cell is the median of five sequential runs on Windows x64, Ryzen 5 5600X, RTX 3070 8 GB. Each engine could pre-align the islands and rotate in 90° steps. Mirroring was disabled. The five-second setting controlled search. Measured elapsed time includes the operation through return, excluding loading, preparation, saving, warm-up and external scoring.
 
-The acceptance criterion was **4 px after storage** between islands and at the tile border on a 2048² atlas. The Rust packer used 12 workers and a 4 px setting. UVPackmaster3 3.4.4 used CUDA, precision 2000 and a 5 px setting to meet the same output criterion. The 4 px setting in that configuration did not reliably clear the threshold. All 40 results above passed the common check after Float32 conversion. A separate shape check accounted for rotation and common scale.
+The acceptance criterion was **4 px after storage** between islands and at the tile border on a 2048² atlas. The Rust packer used 12 workers and a 4 px setting. UVPackmaster3 3.4.4 used both CPU and CUDA, precision 2000 and a 5 px setting to meet the same output criterion. The 4 px setting in that configuration did not reliably clear the threshold. All 60 results above passed the common check after Float32 conversion. A separate shape check accounted for rotation and common scale.
 
 Settings matter. With **both inputs set to 5 px**, CUDA filled 66.50% of the 377-island tile and Rust filled 66.13%. Only the Rust result met the tighter measured 5 px criterion there.
 

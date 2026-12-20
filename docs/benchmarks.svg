@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 912 721" width="912" height="721" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Median elapsed seconds and atlas fill for four fixed layouts at 4 px measured clearance. Each bar starts at zero.</title>
+  <desc id="desc">Artist · 377 islands / Rust 0.1.0 CPU 5.07, 68.08%. Artist · 377 islands / UVPackmaster3 CUDA 5.64, 66.50%. Artist · 377 islands / UVPackmaster3 CPU 5.84, 64.50%. Unity · 1,215 islands / Rust 0.1.0 CPU 5.07, 50.74%. Unity · 1,215 islands / UVPackmaster3 CUDA 6.12, 51.28%. Unity · 1,215 islands / UVPackmaster3 CPU 20.79, 50.11%. Smart UV · 1,576 islands / Rust 0.1.0 CPU 5.08, 56.13%. Smart UV · 1,576 islands / UVPackmaster3 CUDA 6.09, 54.73%. Smart UV · 1,576 islands / UVPackmaster3 CPU 18.45, 54.73%. HighRoof · 7,273 islands / Rust 0.1.0 CPU 5.04, 64.83%. HighRoof · 7,273 islands / UVPackmaster3 CUDA 11.27, 62.25%. HighRoof · 7,273 islands / UVPackmaster3 CPU 33.59, 62.25%</desc>
+  <rect x="0" y="0" width="912" height="721" rx="12" fill="#f5f8fc"/>
+  <text x="24" y="36" font-size="22" font-weight="700" fill="#102e43">UVKeel study  ·  2048² atlas</text>
+  <text x="886" y="35" font-size="16" font-weight="500" fill="#36536c" text-anchor="end">Five runs per layout  ·  4 px minimum gap</text>
+  <rect x="12" y="55" width="888" height="154" rx="8" fill="#ffffff"/>
+  <text x="26" y="82" font-size="18" font-weight="700" fill="#193e56">Artist · 377 islands</text>
+  <text x="544" y="82" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Time  ·  0–35 s  ↓</text>
+  <text x="882" y="82" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Fill  ·  0–100%  ↑</text>
+  <text x="26" y="111" font-size="17" font-weight="700" fill="#005e50">Rust 0.1.0 CPU</text>
+  <rect x="243" y="96" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="96" width="30.42" height="16" rx="2" fill="#007660"/>
+  <text x="544" y="111" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.07</text>
+  <rect x="571" y="96" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="96" width="141.61" height="16" rx="2" fill="#007660"/>
+  <text x="882" y="111" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">68.08%</text>
+  <text x="26" y="145" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CUDA</text>
+  <rect x="243" y="130" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="130" width="33.84" height="16" rx="2" fill="#415fae"/>
+  <text x="544" y="145" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.64</text>
+  <rect x="571" y="130" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="130" width="138.32" height="16" rx="2" fill="#415fae"/>
+  <text x="882" y="145" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">66.50%</text>
+  <text x="26" y="179" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CPU</text>
+  <rect x="243" y="164" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="164" width="35.04" height="16" rx="2" fill="#99502a"/>
+  <text x="544" y="179" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.84</text>
+  <rect x="571" y="164" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="164" width="134.16" height="16" rx="2" fill="#99502a"/>
+  <text x="882" y="179" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">64.50%</text>
+  <rect x="12" y="219" width="888" height="154" rx="8" fill="#ffffff"/>
+  <text x="26" y="246" font-size="18" font-weight="700" fill="#193e56">Unity · 1,215 islands</text>
+  <text x="544" y="246" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Time  ·  0–35 s  ↓</text>
+  <text x="882" y="246" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Fill  ·  0–100%  ↑</text>
+  <text x="26" y="275" font-size="17" font-weight="700" fill="#005e50">Rust 0.1.0 CPU</text>
+  <rect x="243" y="260" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="260" width="30.42" height="16" rx="2" fill="#007660"/>
+  <text x="544" y="275" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.07</text>
+  <rect x="571" y="260" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="260" width="105.54" height="16" rx="2" fill="#007660"/>
+  <text x="882" y="275" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">50.74%</text>
+  <text x="26" y="309" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CUDA</text>
+  <rect x="243" y="294" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="294" width="36.72" height="16" rx="2" fill="#415fae"/>
+  <text x="544" y="309" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">6.12</text>
+  <rect x="571" y="294" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="294" width="106.66" height="16" rx="2" fill="#415fae"/>
+  <text x="882" y="309" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">51.28%</text>
+  <text x="26" y="343" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CPU</text>
+  <rect x="243" y="328" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="328" width="124.74" height="16" rx="2" fill="#99502a"/>
+  <text x="544" y="343" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">20.79</text>
+  <rect x="571" y="328" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="328" width="104.23" height="16" rx="2" fill="#99502a"/>
+  <text x="882" y="343" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">50.11%</text>
+  <rect x="12" y="383" width="888" height="154" rx="8" fill="#ffffff"/>
+  <text x="26" y="410" font-size="18" font-weight="700" fill="#193e56">Smart UV · 1,576 islands</text>
+  <text x="544" y="410" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Time  ·  0–35 s  ↓</text>
+  <text x="882" y="410" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Fill  ·  0–100%  ↑</text>
+  <text x="26" y="439" font-size="17" font-weight="700" fill="#005e50">Rust 0.1.0 CPU</text>
+  <rect x="243" y="424" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="424" width="30.48" height="16" rx="2" fill="#007660"/>
+  <text x="544" y="439" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.08</text>
+  <rect x="571" y="424" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="424" width="116.75" height="16" rx="2" fill="#007660"/>
+  <text x="882" y="439" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">56.13%</text>
+  <text x="26" y="473" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CUDA</text>
+  <rect x="243" y="458" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="458" width="36.54" height="16" rx="2" fill="#415fae"/>
+  <text x="544" y="473" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">6.09</text>
+  <rect x="571" y="458" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="458" width="113.84" height="16" rx="2" fill="#415fae"/>
+  <text x="882" y="473" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">54.73%</text>
+  <text x="26" y="507" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CPU</text>
+  <rect x="243" y="492" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="492" width="110.70" height="16" rx="2" fill="#99502a"/>
+  <text x="544" y="507" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">18.45</text>
+  <rect x="571" y="492" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="492" width="113.84" height="16" rx="2" fill="#99502a"/>
+  <text x="882" y="507" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">54.73%</text>
+  <rect x="12" y="547" width="888" height="154" rx="8" fill="#ffffff"/>
+  <text x="26" y="574" font-size="18" font-weight="700" fill="#193e56">HighRoof · 7,273 islands</text>
+  <text x="544" y="574" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Time  ·  0–35 s  ↓</text>
+  <text x="882" y="574" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Fill  ·  0–100%  ↑</text>
+  <text x="26" y="603" font-size="17" font-weight="700" fill="#005e50">Rust 0.1.0 CPU</text>
+  <rect x="243" y="588" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="588" width="30.24" height="16" rx="2" fill="#007660"/>
+  <text x="544" y="603" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.04</text>
+  <rect x="571" y="588" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="588" width="134.85" height="16" rx="2" fill="#007660"/>
+  <text x="882" y="603" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">64.83%</text>
+  <text x="26" y="637" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CUDA</text>
+  <rect x="243" y="622" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="622" width="67.62" height="16" rx="2" fill="#415fae"/>
+  <text x="544" y="637" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">11.27</text>
+  <rect x="571" y="622" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="622" width="129.48" height="16" rx="2" fill="#415fae"/>
+  <text x="882" y="637" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">62.25%</text>
+  <text x="26" y="671" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CPU</text>
+  <rect x="243" y="656" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="656" width="201.54" height="16" rx="2" fill="#99502a"/>
+  <text x="544" y="671" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">33.59</text>
+  <rect x="571" y="656" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="656" width="129.48" height="16" rx="2" fill="#99502a"/>
+  <text x="882" y="671" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">62.25%</text>
+</svg>
