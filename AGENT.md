@@ -1,5 +1,7 @@
 # UVKeel · agent quick start
 
+[Feature index](docs/usage.md) · If `documentation` is advertised, run `uvkeel describe --features --json` or `uvkeel describe --feature check --json` offline.
+
 Run `uvkeel describe --json` once per build. Read `uvkeel describe check --schema --json` only for unfamiliar options.
 
 Save as `job.json` beside a triangulated OBJ with UVs.

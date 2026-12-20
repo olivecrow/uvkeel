@@ -12,7 +12,7 @@ cargo test --locked --release -p uv-tools
 cargo run --release --locked --example manual_seam
 ```
 
-The last example cuts a square on its diagonal, requires two charts and checks a 256 px edge on a rectangular target. It exits silently on success. For the PowerShell distribution helper, specify `.\build.ps1 -OutputDirectory .\dist`. The historical default destination assumes a sibling Unity project. The helper also runs Clippy and the existing tests.
+The last example cuts a square on its diagonal, requires two charts and checks a 256 px edge on a rectangular target. It exits silently on success. For the PowerShell distribution helper, specify `.\build.ps1 -OutputDirectory .\dist`. Without an override it writes the DLL and notices to `dist/windows-x86_64` within the checkout. The helper also runs Clippy and the existing tests.
 
 For a binary integration, compile against `include/uv_tools.h`, link `uv_tools.dll.lib` and keep `uv_tools.dll` beside your executable. Both binaries are at the ZIP root or in `target/release` after a source build. Check `uv_tools_version() == 0x00010002u` before allocating buffers. This code identifies the ABI. The CLI version and agent interface version are independent.
 

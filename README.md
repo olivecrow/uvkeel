@@ -2,11 +2,38 @@
 
 **v1.0.0-beta.1 · JSON CLI, Rust and C · CPU · MIT**
 
-[Agent quick start](AGENT.md) · [CLI](docs/cli.md) · [Rust and C](docs/integration.md) · [Comparison notes](docs/measurements.md)
+[All features](docs/usage.md) · [Agent quick start](AGENT.md) · [CLI](docs/cli.md) · [Rust and C](docs/integration.md) · [Comparison notes](docs/measurements.md)
 
 UVKeel turns triangle meshes into charts, packs an atlas and checks the stored coordinates. Use one headless executable or call the library. No editor, graphics device or running service is required.
 
 ![The atlas example packs twelve panels into a 512 by 512 tile and checks the result after rounding.](docs/atlas.svg)
+
+## Get the Windows CLI from a terminal
+
+The published Windows x64 archive needs no installer. In PowerShell from an empty folder, use GitHub CLI to download this beta and verify the exact archive before extraction.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$zip = 'UVKeel-v1.0.0-beta.1-windows-x86_64.zip'
+gh release download v1.0.0-beta.1 --repo olivecrow/uvkeel --pattern $zip --pattern SHA256SUMS.txt
+if ($LASTEXITCODE) { throw 'Download failed' }
+$rows = @(Get-Content SHA256SUMS.txt | Where-Object { $_ -cmatch ('^[a-fA-F0-9]{64}\s+\*?' + [regex]::Escape($zip) + '$') })
+if ($rows.Count -ne 1 -or (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne $rows[0].Substring(0,64)) { throw 'Checksum mismatch' }
+if (Test-Path -LiteralPath 'UVKeel') { throw 'Choose a fresh folder' }
+Expand-Archive -LiteralPath $zip -DestinationPath 'UVKeel'
+Set-Location -LiteralPath 'UVKeel'
+.\uvkeel.exe describe --json
+```
+
+Confirm `tool` is `uvkeel`, `release_tag` is `v1.0.0-beta.1` and `interface_version` is 1. Use the guides shipped with that build. Check discovery before using features in this checkout.
+
+### Platform targets
+
+Windows, macOS and Linux are development targets. Only Windows x64 has a verified binary package here. Native macOS and Linux runs are unverified. Use the locked Cargo build below on a source checkout. On macOS and Linux, run `./target/release/uvkeel describe --json` from the root. The CLI is CPU-only. The Windows DLL and its PowerShell distribution helper are optional.
+
+### Find a feature offline
+
+When discovery includes `documentation`, use `uvkeel describe --features --json` and `uvkeel describe --feature check --json`. See the [categorized guides](docs/usage.md) for walkthroughs. These lookups are available in the development build.
 
 ## Run a two-island job
 

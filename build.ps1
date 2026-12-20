@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string] $OutputDirectory = (Join-Path $PSScriptRoot '..\Assets\WorldBuilding\Editor\UV')
+    [string] $OutputDirectory = (Join-Path $PSScriptRoot 'dist\windows-x86_64')
 )
 
 $ErrorActionPreference = 'Stop'
