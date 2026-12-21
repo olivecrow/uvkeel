@@ -1,6 +1,6 @@
 # UVKeel JSON jobs
 
-[Quick start](../AGENT.md) · [Two-island files](../examples/agent/) · [Library calls](integration.md)
+[Quick start](../AGENTS.md#quick-start) · [Two-island files](../examples/agent/) · [Library calls](integration.md)
 
 Run `uvkeel <op> --request job.json --json`. Substitute `-` for stdin and close it after one UTF-8 document. Paths start at the job file, or the working directory for stdin. A nested file owns its own paths. Use `uvkeel describe <op> --schema --json` for defaults, units and limits. Send geometry in files.
 

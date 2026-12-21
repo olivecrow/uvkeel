@@ -4,7 +4,7 @@ Run `uvkeel describe --json` first. Use a name with `uvkeel <name> --request job
 
 A **chart** is one UV island. An **atlas** is the texture tile shared by the packed charts. **Local** charts have separate coordinate systems. **Normalized** UVs use the texture width and height as units. They can still need packing.
 
-[Quick start](../AGENT.md) · [Build and download](../README.md) · [File formats](cli.md) · [Worked example](revisions.md)
+[Quick start](../AGENTS.md#quick-start) · [Build and download](../README.md) · [File formats](cli.md) · [Worked example](revisions.md)
 
 ## Inspect the installed build
 

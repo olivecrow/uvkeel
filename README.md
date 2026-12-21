@@ -2,7 +2,7 @@
 
 **v1.0.0-beta.1 · JSON CLI, Rust and C · CPU · MIT**
 
-[All features](docs/usage.md) · [Agent quick start](AGENT.md) · [CLI](docs/cli.md) · [Rust and C](docs/integration.md) · [Comparison notes](docs/measurements.md) · [Benchmarks](#packing-benchmarks)
+[All features](docs/usage.md) · [Agent quick start](AGENTS.md#quick-start) · [CLI](docs/cli.md) · [Rust and C](docs/integration.md) · [Comparison notes](docs/measurements.md) · [Benchmarks](#packing-benchmarks)
 
 UVKeel turns triangle meshes into charts, packs an atlas and checks the stored coordinates. Use one headless executable or call the library. No editor, graphics device or running service is required.
 
@@ -45,7 +45,7 @@ Download the [Windows x64 ZIP](https://github.com/olivecrow/uvkeel/releases/down
 .\uvkeel.exe check --request examples/agent/check.json --json
 ```
 
-Expect `passed: true` on two triangles with 4 px padding. Files are under `examples/agent/out/`. To repeat, copy the [example inputs](examples/agent/) into a fresh directory without `out/`. See the [agent quick start](AGENT.md) for checking your own OBJ.
+Expect `passed: true` on two triangles with 4 px padding. Files are under `examples/agent/out/`. To repeat, copy the [example inputs](examples/agent/) into a fresh directory without `out/`. See the [agent quick start](AGENTS.md#quick-start) for checking your own OBJ.
 
 For source builds, use Rust 1.94.1 or newer and `cargo build --locked --release -p uvkeel`. Use the executable in `target/release`. Add its directory to PATH for commands written as `uvkeel`. Compare `release_tag` in discovery to identify a packaged beta. The CLI version, native ABI and job interface have independent versions.
 
