@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "stack-panels",
+  "inputs": {"charts":"charts.json"},
+  "params": {"charts":[7,42],"stack":"identical"},
+  "output_dir": "../out/align/stack"
+}

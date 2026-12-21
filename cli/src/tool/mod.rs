@@ -1,9 +1,17 @@
 //! Thin adapters. Geometry, packing and validation remain in uv_tools.
+mod align;
 mod atlas;
 mod handoff;
+mod history;
+mod layout;
 mod mapping;
 mod mesh;
+mod overlay;
+mod regions;
+mod relax;
 mod schema;
+mod selection;
+mod study;
 pub use schema::{describe, spec};
 
 use crate::agent::{CANCEL, Failure, Job, Report, Result};
@@ -18,7 +26,20 @@ use uv_tools::{
 };
 
 pub const NAME: &str = "uvkeel";
-pub const OPS: &[&str] = &["unwrap", "map", "pack", "check"];
+pub const OPS: &[&str] = &[
+    "unwrap",
+    "map",
+    "pack",
+    "check",
+    "quality",
+    "relax",
+    "regions",
+    "shared",
+    "select",
+    "vertex_locks",
+    "overlay",
+    "align",
+];
 
 fn bad(message: impl ToString) -> Failure {
     Failure::invalid("INVALID_INPUT", message)
@@ -140,7 +161,7 @@ impl Charts {
                 save(dir, "uv_attachment.json", &attachment)?;
                 report
                     .files
-                    .push(("uv_attachment", "uv_attachment.json".into()));
+                    .insert(0, ("uv_attachment", "uv_attachment.json".into()));
             }
             source.relocate(dir)?;
         }
@@ -163,6 +184,13 @@ pub fn execute(job: &Job, stage: Option<&Path>) -> Result<Report> {
         }
     }
     match job.op.as_str() {
+        "shared" | "select" => selection::run(job, stage),
+        "regions" => regions::run(job, stage.unwrap()),
+        "quality" => study::quality(job),
+        "relax" => relax::run(job, stage.unwrap()),
+        "vertex_locks" => relax::inspect(job),
+        "align" => align::run(job, stage.unwrap()),
+        "overlay" => overlay::run(job, stage.unwrap()),
         "check" => atlas::check(job),
         "pack" => atlas::pack(job, stage.unwrap()),
         "map" | "unwrap" => {

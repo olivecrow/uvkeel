@@ -1,6 +1,8 @@
 //! Indexed UV mapping without atlas packing. Positions are in metres. Projection,
 //! editing and audit use pixels, with normalized UVs at both public boundaries.
 mod edit;
+mod saved;
+pub use saved::{Anchor, ChartEdit, Placement, align_charts, place_charts};
 mod project;
 mod strip;
 mod topology;
@@ -198,6 +200,8 @@ pub struct MapResult {
     pub fallback_triangles: usize,
     pub self_overlaps: usize,
     pub intentional_stacks: usize,
+    /// IDs matched to a representative by the stack matcher, never inferred from overlap.
+    pub stacked_charts: Vec<i32>,
     pub topology_ms: f64,
     pub mapping_ms: f64,
     pub edit_ms: f64,
@@ -325,9 +329,11 @@ fn map_with_pool(
     }
     let charts = edit::charts(&out.chart_ids);
     out.charts = charts.len();
-    let band = edit::prepare(t, c, &charts, &mut out, token)?;
-    stacks.apply(t, &charts, &mut out, c.stack, token)?;
-    edit::offset(c, &charts, &mut out, band.as_ref())?;
+    let surface = edit::Surface {
+        topology: Some(t),
+        boundary: None,
+    };
+    edit::apply(surface, c, &charts, &mut out, stacks, token)?;
     out.edit_ms = ms(start);
     check_cancel(token)?;
     let start = Instant::now();

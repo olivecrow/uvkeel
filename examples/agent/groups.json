@@ -1,0 +1,5 @@
+[
+  {"name":"boards","charts":[10,20,30],"layout":"row","align":"bottom","rotation":"fixed","surface_area_m2":1.75},
+  {"name":"returns","charts":[51,57],"rotation":"fixed","density_scale":0.5},
+  {"name":"hardware","charts":[101,104],"rotation":"auto"}
+]

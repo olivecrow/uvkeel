@@ -1,7 +1,10 @@
 //! Shelf warm start, maximal free rectangles, and rasterized contour nesting.
 use super::{
     PackOptions,
-    profile::{ColumnBands, ColumnProfile, find_cavity_y, merge_interval, skyline_clearance},
+    profile::{
+        ColumnBands, ColumnProfile, Raster, closest_cavity_y, find_cavity_y, merge_interval,
+        skyline_clearance,
+    },
     shape::PreparedChart,
 };
 use crate::types::{PackMethod, Placement, RotationMode};
@@ -89,9 +92,16 @@ impl SearchProfile {
     }
 }
 
+pub(super) struct Obstacle {
+    pub shape: PreparedChart,
+    pub min: DVec2,
+}
+
+#[derive(Clone, Copy)]
 pub(super) struct Search<'a> {
     pub irregular: bool,
-    pub shapes: &'a [PreparedChart],
+    pub shapes: &'a [&'a PreparedChart],
+    pub obstacles: &'a [Obstacle],
     pub options: &'a PackOptions,
     pub start: Instant,
     pub cancel: &'a AtomicBool,
@@ -129,11 +139,14 @@ impl Search<'_> {
             || self.start.elapsed().as_secs_f64() >= self.options.max_seconds
     }
     pub fn pack_shelf(&self, scale: f64) -> Option<(Vec<Placement>, Vec<usize>)> {
+        if !self.obstacles.is_empty() {
+            return None;
+        }
         let mut order: Vec<_> = (0..self.shapes.len()).collect();
         let extent = |i: usize| {
             let shape = self.shapes[i].size * scale;
             let turn = usize::from(
-                self.options.rotation != RotationMode::Fixed
+                self.shapes[i].rotation != RotationMode::Fixed
                     && (shape.x + self.gap > self.dimensions.x
                         || (shape.y > shape.x && shape.y + self.gap <= self.dimensions.x)),
             );
@@ -179,12 +192,12 @@ impl Search<'_> {
             if self.stopped() || free.len() > 2048 {
                 return None;
             }
-            let shape = &self.shapes[i];
+            let shape = self.shapes[i];
             let size = shape.size * scale + DVec2::splat(self.gap);
             let mut best = f64::INFINITY;
             let mut candidate = None;
             for &(lo, hi) in &free {
-                for turn in 0..=usize::from(self.options.rotation != RotationMode::Fixed) {
+                for turn in 0..=usize::from(shape.rotation != RotationMode::Fixed) {
                     let d = if turn == 0 {
                         size
                     } else {
@@ -296,12 +309,25 @@ impl Search<'_> {
                 .collect();
             order.sort_unstable_by(|&a, &b| key[b].total_cmp(&key[a]).then(a.cmp(&b)));
         }
-        if chart_count <= MAX_RECTS_LIMIT && (!self.irregular || sequence.is_multiple_of(8)) {
+        if self.obstacles.is_empty()
+            && chart_count <= MAX_RECTS_LIMIT
+            && (!self.irregular || sequence.is_multiple_of(8))
+        {
             return self
                 .pack_max_rects(scale, &order, mode)
                 .map(|out| (out, order, PackMethod::MaxRects));
         }
-        self.pack_contours(scale, order, sequence, outline)
+        self.pack_contours(scale, order, sequence, outline, &[])
+    }
+    pub fn attempt_near(
+        &self,
+        scale: f64,
+        sequence: usize,
+        targets: &[Vec<DVec2>],
+    ) -> Option<Candidate> {
+        let mut order: Vec<_> = (0..self.shapes.len()).collect();
+        order.sort_by(|&a, &b| self.shapes[b].area.total_cmp(&self.shapes[a].area));
+        self.pack_contours(scale, order, sequence, false, targets)
     }
     fn pack_contours(
         &self,
@@ -309,12 +335,17 @@ impl Search<'_> {
         order: Vec<usize>,
         sequence: usize,
         outline: bool,
+        targets: &[Vec<DVec2>],
     ) -> Option<Candidate> {
         let shapes = self.shapes;
         let chart_count = shapes.len();
         let mut out = vec![Placement::default(); chart_count];
         let search_profile = SearchProfile::select(chart_count, sequence, outline);
-        let cells = search_profile.columns;
+        let cells = if !targets.is_empty() && chart_count <= 64 {
+            if sequence == 0 { 4096 } else { 2048 }
+        } else {
+            search_profile.columns
+        };
         let pitch = self.dimensions.x / cells as f64;
         let mut top = vec![0.; cells];
         let mut columns = vec![ColumnBands::new(); cells];
@@ -330,18 +361,57 @@ impl Search<'_> {
         let contours = !self.options.boxes_only;
         // Seed large atlases with skyline-only contour passes before paying
         // for cavity tracking. They produce a useful result even in short runs.
-        let quick = search_profile.skyline_only;
-        let holes = contours && !quick;
+        let pinned = !self.obstacles.is_empty();
+        let quick = search_profile.skyline_only && !pinned;
+        let holes = (contours && !quick) || pinned || !targets.is_empty();
+        let grid = Raster {
+            pitch,
+            gap: self.gap,
+            boxes: !contours,
+        };
+        if pinned {
+            let mut profile = ColumnProfile::default();
+            for obstacle in self.obstacles {
+                if self.stopped() {
+                    return None;
+                }
+                let pos = (obstacle.min - DVec2::splat(self.border)).max(DVec2::ZERO);
+                let x = (pos.x / pitch).floor() as usize;
+                if x >= cells {
+                    return None;
+                }
+                profile.raster(
+                    &obstacle.shape,
+                    0,
+                    1.,
+                    grid,
+                    (pos.x - x as f64 * pitch).max(0.),
+                );
+                if profile.low.is_empty() {
+                    return None;
+                }
+                for (column, bands) in columns[x..].iter_mut().zip(&profile.bands) {
+                    for &(lo, hi) in bands {
+                        merge_interval(column, lo + pos.y, hi + pos.y);
+                    }
+                }
+            }
+            for (i, column) in columns.iter().enumerate() {
+                top[i] = column.last().map_or(0., |b| b.1);
+                free_height[i] = largest_gap(column);
+            }
+        }
         let mut cache = std::collections::HashMap::new();
         for (done, &i) in order.iter().enumerate() {
             if done % 8 == 0 && self.stopped() {
                 return None;
             }
-            let shape = &shapes[i];
+            let shape = shapes[i];
             let rect = !contours || shape.solid();
-            let turns = if self.options.rotation == RotationMode::Fixed {
+            let target = targets.get(i).filter(|v| !v.is_empty());
+            let turns = if shape.rotation == RotationMode::Fixed {
                 1
-            } else if rect {
+            } else if rect && target.is_none() {
                 2
             } else {
                 4
@@ -352,17 +422,17 @@ impl Search<'_> {
             let orientations =
                 if rect && cache.len() < 256 && shape.size.max_element() * scale < 128. * pitch {
                     cache
-                        .entry((shape.size.x.to_bits(), shape.size.y.to_bits()))
+                        .entry((shape.size.x.to_bits(), shape.size.y.to_bits(), turns))
                         .or_insert_with(|| {
                             let mut r: [ColumnProfile; 4] = Default::default();
                             for (turn, profile) in r.iter_mut().take(turns).enumerate() {
-                                profile.raster(shape, turn, scale, pitch, self.gap, true)
+                                profile.raster(shape, turn, scale, grid, 0.)
                             }
                             r
                         })
                 } else {
                     for (turn, profile) in profiles.iter_mut().take(turns).enumerate() {
-                        profile.raster(shape, turn, scale, pitch, self.gap, rect)
+                        profile.raster(shape, turn, scale, grid, 0.)
                     }
                     &mut profiles
                 };
@@ -372,11 +442,40 @@ impl Search<'_> {
                     continue;
                 }
                 let last = cells - count;
-                let step = if done == 0 {
+                let step = if done == 0 && !pinned {
                     last + 1
                 } else {
                     search_profile.stride
                 };
+                if let Some(target) = target {
+                    // For a fixed orientation, mean squared corner motion is
+                    // a constant plus distance squared from the best translation.
+                    // Position and turn both count, even for a solid rectangle.
+                    let (preferred, cost) = movement_cost(shape, target, turn, scale, self.border);
+                    let max_y = (self.dimensions.y - profile.height).max(0.);
+                    let origin = (preferred.x / pitch).round().clamp(0., last as f64) as usize;
+                    for x in std::iter::once(origin)
+                        .chain((0..=last).step_by(search_profile.stride))
+                        .chain(std::iter::once(last))
+                    {
+                        let dx = x as f64 * pitch - preferred.x;
+                        let base = dx * dx + cost;
+                        if base >= score {
+                            continue;
+                        }
+                        if let Some(y) =
+                            closest_cavity_y(&columns[x..x + count], profile, preferred.y, max_y)
+                        {
+                            let delta = y - preferred.y;
+                            let movement = base + delta * delta;
+                            if movement < score {
+                                score = movement;
+                                best = (turn, x, y)
+                            }
+                        }
+                    }
+                    continue;
+                }
                 let pivot = count / 2;
                 let depth = profile.bands[pivot].first().map_or(0., |v| v.1 - v.0);
                 let test = |x: usize, score: &mut f64, best: &mut (usize, usize, f64)| {
@@ -393,7 +492,7 @@ impl Search<'_> {
                     if holes
                         && free_height[x + pivot] >= depth
                         && y > 0.
-                        && count <= search_profile.max_cavity_width
+                        && (pinned || count <= search_profile.max_cavity_width)
                         && (x == 0
                             || x == last
                             || x.is_multiple_of(search_profile.cavity_stride)
@@ -433,7 +532,7 @@ impl Search<'_> {
                 }
                 // Revisit the selected column at full resolution. A coarse stride can
                 // leave a long, narrow sliver unusable for the next chart.
-                if !quick && done > 0 && best.0 == turn && step > 1 {
+                if !quick && (done > 0 || pinned) && best.0 == turn && step > 1 {
                     let near = best.1;
                     for x in near.saturating_sub(step - 1)..=(near + step - 1).min(last) {
                         if x != near {
@@ -460,12 +559,7 @@ impl Search<'_> {
                             merge_interval(&mut columns[z], low + y, high + y);
                         }
                         // Recompute the largest free gap once per updated column.
-                        let mut last = 0.;
-                        free_height[z] = 0.;
-                        for &(low, high) in &columns[z] {
-                            free_height[z] = free_height[z].max(low - last);
-                            last = high;
-                        }
+                        free_height[z] = largest_gap(&columns[z]);
                     }
                 }
             }
@@ -480,4 +574,41 @@ impl Search<'_> {
             },
         ))
     }
+}
+
+fn movement_cost(
+    shape: &PreparedChart,
+    target: &[DVec2],
+    turn: usize,
+    scale: f64,
+    border: f64,
+) -> (DVec2, f64) {
+    debug_assert_eq!(shape.points.len(), target.len());
+    let rot = [DVec2::X, DVec2::Y, DVec2::NEG_X, DVec2::NEG_Y][turn];
+    let size = shape.size;
+    let shift = [
+        DVec2::ZERO,
+        DVec2::new(size.y, 0.),
+        size,
+        DVec2::new(0., size.x),
+    ][turn];
+    let mut mean = DVec2::ZERO;
+    let mut sum = 0.;
+    for (i, (&p, &q)) in shape.points.iter().zip(target).enumerate() {
+        let d = q - (rot.rotate(p) + shift) * scale - DVec2::splat(border);
+        let delta = d - mean;
+        mean += delta / (i + 1) as f64;
+        sum += delta.dot(d - mean);
+    }
+    (mean, sum / target.len() as f64)
+}
+
+fn largest_gap(column: &ColumnBands) -> f64 {
+    let mut last = 0.;
+    let mut largest: f64 = 0.;
+    for &(low, high) in column {
+        largest = largest.max(low - last);
+        last = high;
+    }
+    largest
 }

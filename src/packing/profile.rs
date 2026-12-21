@@ -27,15 +27,22 @@ pub(super) struct ColumnProfile {
     pub low: Vec<f64>,
     pub height: f64,
 }
+#[derive(Clone, Copy)]
+pub(super) struct Raster {
+    pub pitch: f64,
+    pub gap: f64,
+    pub boxes: bool,
+}
 impl ColumnProfile {
     pub fn raster(
         &mut self,
         shape: &PreparedChart,
         turn: usize,
         scale: f64,
-        pitch: f64,
-        gap: f64,
-        boxes: bool,
+        Raster { pitch, gap, boxes }: Raster,
+        // Pins can start between raster columns. Include the sub-column
+        // displacement in every projected triangle before clipping.
+        x_offset: f64,
     ) {
         let size = shape.size * scale;
         let (width, height) = if turn.is_multiple_of(2) {
@@ -44,6 +51,7 @@ impl ColumnProfile {
             (size.y, size.x)
         };
         self.height = height + gap;
+        let width = width + x_offset;
         if (width + gap) / pitch > 4096.000001 {
             self.low.clear();
             return;
@@ -60,12 +68,13 @@ impl ColumnProfile {
         } else {
             let project = |v: DVec2| {
                 let a = v * scale;
-                match turn {
+                let projected = match turn {
                     0 => a,
                     1 => DVec2::new(size.y - a.y, a.x),
                     2 => size - a,
                     _ => DVec2::new(a.y, size.x - a.x),
-                }
+                };
+                projected + DVec2::X * x_offset
             };
             for triangle in shape.points.chunks_exact(3) {
                 let (mut a, mut b, mut c) = (
@@ -193,6 +202,57 @@ pub(super) fn find_cavity_y(
         }
     }
     f64::INFINITY
+}
+
+// Search from the old height in both directions. A cavity below the old
+// chart can be much closer than the first one above, or the bottom shelf.
+pub(super) fn closest_cavity_y(
+    columns: &[ColumnBands],
+    profile: &ColumnProfile,
+    preferred: f64,
+    max_y: f64,
+) -> Option<f64> {
+    let mut y = preferred.clamp(0., max_y);
+    let above = find_cavity_y(columns, profile, max_y + 1e-9, y);
+    if above == y {
+        return Some(y);
+    }
+    let best = above.is_finite().then_some(above);
+    for _ in 0..8 {
+        let old = y;
+        for (col, bands) in columns.iter().zip(&profile.bands) {
+            for &(lo, hi) in bands {
+                let mut j = col.partition_point(|&(start, _)| start < hi + y - 1e-9);
+                while j > 0 && col[j - 1].1 > lo + y + 1e-9 {
+                    j -= 1;
+                    y = col[j].0 - hi;
+                    if y < 0. || preferred - y >= above - preferred {
+                        return best;
+                    }
+                }
+            }
+        }
+        if y == old {
+            return Some(y);
+        }
+    }
+    best
+}
+
+#[test]
+fn closest_gap_can_be_above_or_below_the_previous_height() {
+    let col = ColumnBands::from_slice(&[(0., 3.), (9., 12.), (17., 19.)]);
+    let profile = ColumnProfile {
+        bands: vec![ColumnBands::from_slice(&[(0., 2.)])],
+        low: vec![0.],
+        height: 2.,
+    };
+    let at = |y| closest_cavity_y(std::slice::from_ref(&col), &profile, y, 18.);
+    assert_eq!(at(8.), Some(7.));
+    assert_eq!(at(11.), Some(12.));
+    assert_eq!(at(5.), Some(5.));
+    assert_eq!(at(16.), Some(15.));
+    assert_eq!(at(-1.), Some(3.));
 }
 
 #[test]

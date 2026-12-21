@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="282" viewBox="0 0 710 282" role="img" aria-labelledby="title desc">
+<title id="title">Bounds and covered texels</title><desc id="desc">The 8 by 6 bounding box holds 48 pixel cells, but only 24 centers lie inside the triangle. Row 3 covers x from 1 through 5. The upper endpoint 6 is excluded.</desc>
+<rect x="0" y="0" width="710" height="282" fill="#0e202a" rx="12"/>
+<g stroke-linejoin="round">
+<rect x="46" y="33" width="250" height="200" fill="#142f3b"/>
+<rect x="71" y="183" width="175" height="25" fill="#174a4a"/>
+<rect x="71" y="158" width="150" height="25" fill="#174a4a"/>
+<rect x="71" y="133" width="125" height="25" fill="#60492c"/>
+<rect x="71" y="108" width="75" height="25" fill="#174a4a"/>
+<rect x="71" y="83" width="50" height="25" fill="#174a4a"/>
+<rect x="71" y="58" width="25" height="25" fill="#174a4a"/>
+<path d="M46 33v200M71 33v200M96 33v200M121 33v200M146 33v200M171 33v200M196 33v200M221 33v200M246 33v200M271 33v200M296 33v200M46 233h250M46 208h250M46 183h250M46 158h250M46 133h250M46 108h250M46 83h250M46 58h250M46 33h250" fill="none" stroke="#345261" stroke-width="1"/>
+<rect x="71" y="58" width="200" height="150" fill="none" stroke="#b6cdd7" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M71 58L271 208L71 208Z" fill="none" stroke="#79e4c2" stroke-width="2"/>
+<path d="M83.5 195.5h.1M108.5 195.5h.1M133.5 195.5h.1M158.5 195.5h.1M183.5 195.5h.1M208.5 195.5h.1M233.5 195.5h.1M83.5 170.5h.1M108.5 170.5h.1M133.5 170.5h.1M158.5 170.5h.1M183.5 170.5h.1M208.5 170.5h.1M83.5 120.5h.1M108.5 120.5h.1M133.5 120.5h.1M83.5 95.5h.1M108.5 95.5h.1M83.5 70.5h.1" fill="none" stroke="#79e4c2" stroke-width="6" stroke-linecap="round"/>
+<path d="M83.5 145.5h.1M108.5 145.5h.1M133.5 145.5h.1M158.5 145.5h.1M183.5 145.5h.1" fill="none" stroke="#ffcb7a" stroke-width="9" stroke-linecap="round"/>
+<text x="58.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">0</text>
+<text x="83.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">1</text>
+<text x="108.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">2</text>
+<text x="133.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">3</text>
+<text x="158.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">4</text>
+<text x="183.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">5</text>
+<text x="208.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">6</text>
+<text x="233.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">7</text>
+<text x="258.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">8</text>
+<text x="283.5" y="254" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">9</text>
+<text x="31" y="225.5" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">0</text>
+<text x="31" y="200.5" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">1</text>
+<text x="31" y="175.5" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">2</text>
+<text x="31" y="150.5" font-size="14" fill="#ffcb7a" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">3</text>
+<text x="31" y="125.5" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">4</text>
+<text x="31" y="100.5" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">5</text>
+<text x="31" y="75.5" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">6</text>
+<text x="31" y="50.5" font-size="14" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle">7</text>
+<text x="310" y="254" font-size="16" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">x</text>
+<text x="31" y="24" font-size="16" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">y</text>
+<path d="M332 24V258" fill="none" stroke="#345261" stroke-width="1"/>
+<text x="366" y="48" font-size="19" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="start" font-weight="bold">bbox_px   [1, 1, 9, 7]</text>
+<text x="366" y="77" font-size="17" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="start">8 × 6 = 48 cells in the rectangle</text>
+<text x="366" y="130" font-size="19" fill="#79e4c2" font-family="Arial, sans-serif" text-anchor="start" font-weight="bold">24 covered texels</text>
+<text x="366" y="159" font-size="17" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="start">Dots mark valid pixel centers.</text>
+<text x="366" y="212" font-size="19" fill="#ffcb7a" font-family="Arial, sans-serif" text-anchor="start" font-weight="bold">runs_px   [3, 1, 6]</text>
+<text x="366" y="241" font-size="17" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="start">Row 3 covers x = 1 through 5.</text>
+</g></svg>

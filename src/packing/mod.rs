@@ -1,4 +1,5 @@
 //! Similarity-only packing. Search in pixels, verify after normalized Float32 rounding.
+mod layout;
 mod profile;
 mod shape;
 mod strategies;
@@ -11,10 +12,15 @@ use crate::{
     worker_pool,
 };
 use glam::DVec2;
+use layout::Plan;
+pub use layout::{
+    ChartAudit, Distribution, GroupLayout, LayoutAudit, LayoutError, PackGroup, Previous,
+    StableLayout, fit_similarity, inspect_layout, pack_constrained, reuse_layout,
+};
 use rayon::prelude::*;
 use shape::PreparedChart;
 use std::{sync::atomic::AtomicBool, time::Instant};
-use strategies::{MAX_RECTS_LIMIT, Search};
+use strategies::{Candidate, MAX_RECTS_LIMIT, Search};
 use verify::verify_float32_layout;
 
 /// Padding applies both between charts and around the atlas border.
@@ -120,7 +126,7 @@ impl Search<'_> {
         let shape = &self.shapes[0];
         let available = self.dimensions - DVec2::splat(self.gap);
         let turn = usize::from(
-            self.options.rotation != RotationMode::Fixed
+            shape.rotation != RotationMode::Fixed
                 && (shape.size * scale)
                     .cmpgt(available + DVec2::splat(1e-8))
                     .any(),
@@ -159,31 +165,54 @@ impl Search<'_> {
         Ok((scale, placements))
     }
 
-    fn search(&self, charts: &[UvChart], upper: f64, result: &mut PackResult) -> Result<()> {
+    fn search(
+        &self,
+        charts: &[UvChart],
+        plan: Option<&Plan>,
+        lower: f64,
+        upper: f64,
+        result: &mut PackResult,
+    ) -> Result<()> {
         let options = self.options;
-        let count = charts.len();
+        let count = self.shapes.len();
+        let border = self.border.floor();
+        let propose = |scale: f64, sequence: Option<usize>, previous: Option<&[usize]>| {
+            let run = |job: &Search| -> Option<Candidate> {
+                if let Some(seq) = sequence {
+                    job.attempt(seq, scale, previous)
+                } else {
+                    job.pack_shelf(scale)
+                        .map(|(p, o)| (p, o, PackMethod::Shelf))
+                }
+            };
+            if let Some(plan) = plan {
+                plan.propose(self, charts, scale, run)
+            } else {
+                run(self)
+            }
+        };
         let limit = if options.max_attempts == 0 {
             i32::MAX as usize
         } else {
             options.max_attempts
         };
         // Establish a cheap fallback before the first parallel batch.
-        if limit > 1 {
-            let mut scale = upper * if count <= 64 { 0.85 } else { 0.54 };
+        if limit > 1 && self.obstacles.is_empty() {
+            let mut scale = lower + (upper - lower) * if count <= 64 { 0.85 } else { 0.54 };
             for _ in 0..4 {
                 if self.stopped() || result.attempts >= limit {
                     break;
                 }
                 result.attempts += 1;
-                if let Some((placements, _)) = self.pack_shelf(scale)
+                if let Some((placements, _, _)) = propose(scale, None, None)
                     && let Some(fill) =
-                        verify_float32_layout(charts, &placements, options, self.cancel)?
+                        verify_float32_layout(charts, &placements, options, border, self.cancel)?
                 {
                     result.completed += 1;
                     result.accept(self, scale, fill, placements, PackMethod::Shelf);
                     break;
                 }
-                scale *= 0.65;
+                scale = lower + (scale - lower) * 0.65;
             }
         }
         let mut order: Option<Vec<usize>> = None;
@@ -206,30 +235,39 @@ impl Search<'_> {
                 } else {
                     fraction
                 };
-                let scale = if limit == 1 {
-                    upper * 0.45
+                let scale = if count == 1 {
+                    // With just one free unit there is no order to mutate.
+                    // Bisect the remaining interval, including pinned cavities.
+                    let from = low.max(lower);
+                    from + (high - from) * (lane + 1) as f64 / (batch + 1) as f64
+                } else if limit == 1 {
+                    lower + (upper - lower) * 0.45
                 } else if previous.is_none()
                     && let Some(seed) = self.initial_scale_fraction(sequence, batch)
                 {
-                    upper * seed
+                    lower + (upper - lower) * seed
                 } else if count <= MAX_RECTS_LIMIT
+                    && (self.obstacles.is_empty() || low > 0.)
                     && (sequence == 1 || sequence.is_multiple_of(8) || sequence % 8 == 2)
                 {
                     // Nesting is not monotone: at low scales a fixed gutter
                     // can be larger than the cavity it must pass through.
                     upper * (1. - 1e-7)
                 } else if low == 0. {
-                    high * if batch == 1 {
-                        0.68
-                    } else if lane == 0 {
-                        0.45
-                    } else {
-                        0.60 + 0.39 * fraction
-                    }
+                    lower
+                        + (high - lower)
+                            * if batch == 1 {
+                                0.68
+                            } else if lane == 0 {
+                                0.45
+                            } else {
+                                0.60 + 0.39 * fraction
+                            }
                 } else {
                     low + (high - low) * fraction
                 };
-                (scale, self.attempt(sequence, scale, previous))
+                let scale = scale.max(lower);
+                (scale, propose(scale, Some(sequence), previous))
             };
             let mut trials: Vec<_> = if batch == 1 {
                 vec![trial(0)]
@@ -254,7 +292,7 @@ impl Search<'_> {
                 if let Some((placements, ids, method)) = candidate
                     && scale > low
                     && let Some(fill) =
-                        verify_float32_layout(charts, &placements, options, self.cancel)?
+                        verify_float32_layout(charts, &placements, options, border, self.cancel)?
                     && fill > result.fill_percent
                 {
                     result.accept(self, scale, fill, placements, method);
@@ -267,8 +305,10 @@ impl Search<'_> {
             stale = if best > low { 0 } else { stale + 1 };
             // Retain headroom after failures because changing order and
             // orientation can fit a larger scale on the next pass.
-            high = if best == 0. {
-                failed.min(high * 0.85)
+            high = if count == 1 {
+                high.min(failed)
+            } else if best == 0. {
+                failed.min(lower + (high - lower) * 0.85).max(lower)
             } else if order.is_none() {
                 failed.max(low * 1.001).min(upper)
             } else {
@@ -285,7 +325,10 @@ impl Search<'_> {
                 result.stop_reason = StopReason::Bound;
                 break;
             }
-            if (!self.irregular && stale >= 12) || (best == 0. && stale >= 20) {
+            if (count == 1 && high - best <= upper * 1e-7)
+                || (!self.irregular && stale >= 12)
+                || (best == 0. && stale >= 20)
+            {
                 result.stop_reason = StopReason::Stalled;
                 break;
             }
@@ -302,13 +345,28 @@ impl Search<'_> {
 /// Pack ordered charts. A set cancellation token always discards the partial result.
 pub fn pack(charts: &[UvChart], options: &PackOptions, token: &AtomicBool) -> Result<PackResult> {
     let start = Instant::now();
+    check_options(charts, options, options.padding, token)?;
+    solve(charts, options, options.padding, None, token, start).map_err(|e| e.cause)
+}
+
+fn check_options(
+    charts: &[UvChart],
+    options: &PackOptions,
+    border_px: i32,
+    token: &AtomicBool,
+) -> Result<()> {
     check_cancel(token)?;
     if charts.is_empty()
         || charts.len() > MAX_CHARTS
         || charts.iter().map(|c| c.points.len()).sum::<usize>() > MAX_TRIANGLES * 3
+        || charts
+            .iter()
+            .any(|c| c.points.is_empty() || !c.points.len().is_multiple_of(3))
         || !(32..=32768).contains(&options.width)
         || !(32..=32768).contains(&options.height)
         || options.padding < 0
+        || border_px < 0
+        || i64::from(border_px) * 2 >= i64::from(options.width.min(options.height))
         || i64::from(options.padding) * 2 >= i64::from(options.width.min(options.height))
         || !(1..=16).contains(&options.workers)
         || options.max_attempts > i32::MAX as usize
@@ -317,8 +375,19 @@ pub fn pack(charts: &[UvChart], options: &PackOptions, token: &AtomicBool) -> Re
     {
         return Err(UvError::InvalidInput);
     }
+    Ok(())
+}
+
+fn solve(
+    charts: &[UvChart],
+    options: &PackOptions,
+    border_px: i32,
+    plan: Option<&Plan>,
+    token: &AtomicBool,
+    start: Instant,
+) -> std::result::Result<PackResult, LayoutError> {
     // A small guard absorbs Float32 rounding at up to 32768 pixels.
-    let border = options.padding as f64 + 0.004;
+    let border = border_px as f64 + 0.004;
     let gap = options.padding as f64 + 0.008;
     let image = DVec2::new(options.width as f64, options.height as f64);
     let dimensions = image - DVec2::splat(2. * border - gap);
@@ -331,40 +400,64 @@ pub fn pack(charts: &[UvChart], options: &PackOptions, token: &AtomicBool) -> Re
             Ok(())
         }
     };
-    let mut shapes = charts
-        .iter()
-        .map(|c| {
-            check()?;
-            PreparedChart::new(c, options.rotation)
-        })
-        .collect::<Result<Vec<_>>>()?;
+    let mut shapes = if let Some(plan) = plan {
+        plan.prepare(charts, token)?
+    } else {
+        charts
+            .iter()
+            .map(|c| {
+                check()?;
+                PreparedChart::new(c, options.rotation)
+            })
+            .collect::<Result<Vec<_>>>()?
+    };
+    let pinned = plan.map_or(0., |p| p.pinned_area);
+    if shapes.is_empty() {
+        let placements = plan.unwrap().pinned_placements(charts);
+        let fill = verify_float32_layout(charts, &placements, options, border_px as f64, token)?
+            .ok_or(UvError::NoValidLayout)?;
+        return Ok(PackResult {
+            placements,
+            scale_px_per_unit: 1.,
+            fill_percent: fill,
+            upper_bound_percent: fill,
+            stop_reason: StopReason::Bound,
+            workers_used: 1,
+            elapsed_ms: start.elapsed().as_secs_f64() * 1000.,
+            ..Default::default()
+        });
+    }
     let area = shapes.iter().map(|s| s.area).sum::<f64>();
     let percent = 100. * area / (image.x * image.y);
-    let fit = |size: DVec2| {
+    let fit = |size: DVec2, rotation| {
         let scale = (available / size).min_element();
-        if options.rotation == RotationMode::Fixed {
+        if rotation == RotationMode::Fixed {
             scale
         } else {
             scale.max((available / DVec2::new(size.y, size.x)).min_element())
         }
     };
-    let mut upper = (available.x * available.y / area).sqrt();
+    let mut upper = ((available.x * available.y - pinned).max(0.) / area).sqrt();
     let mut result = PackResult {
         workers_used: 1,
         ..Default::default()
     };
     for (index, shape) in shapes.iter_mut().enumerate() {
-        if !options.boxes_only && options.rotation == RotationMode::Auto && fit(shape.size) < upper
-        {
+        let rotation = shape.rotation;
+        let fit = |size| fit(size, rotation);
+        if !options.boxes_only && rotation == RotationMode::Auto && fit(shape.size) < upper {
             shape.align_diagonal(fit, check)?;
         }
         if fit(shape.size) < upper {
             upper = fit(shape.size);
-            result.limiting_chart = Some(index);
+            result.limiting_chart = Some(plan.map_or(index, |p| p.first_chart(index)));
             result.upper_bound_reason = UpperBoundReason::ChartExtent;
         }
     }
-    let irregular = !options.boxes_only && shapes.iter().any(|s| !s.solid());
+    let obstacles = plan.map_or(&[][..], |p| p.obstacles.as_slice());
+    let irregular = !obstacles.is_empty()
+        || (!options.boxes_only
+            && (shapes.iter().any(|s| !s.solid()) || plan.is_some_and(|p| p.arranged())));
     if !irregular {
         let bound = rectangle_area_bound(&shapes, dimensions, gap);
         if bound < upper {
@@ -373,11 +466,24 @@ pub fn pack(charts: &[UvChart], options: &PackOptions, token: &AtomicBool) -> Re
             result.limiting_chart = None;
         }
     }
-    if upper <= 0. || !upper.is_finite() {
-        return Err(UvError::NoValidLayout);
+    if let Some(plan) = plan
+        && plan.cap < upper
+    {
+        upper = plan.cap;
+        result.limiting_chart = plan.cap_chart;
+        result.upper_bound_reason = UpperBoundReason::DensityLimit;
     }
+    if upper <= 0. || !upper.is_finite() {
+        return Err(UvError::NoValidLayout.into());
+    }
+    let lower = match plan {
+        Some(p) => p.lower_bound(charts, upper, options.padding as f64, token)?,
+        None => 0.,
+    };
+    let shape_refs: Vec<_> = shapes.iter().collect();
     let job = Search {
-        shapes: &shapes,
+        shapes: &shape_refs,
+        obstacles,
         options,
         dimensions,
         gap,
@@ -390,7 +496,7 @@ pub fn pack(charts: &[UvChart], options: &PackOptions, token: &AtomicBool) -> Re
     let grid = shapes
         .iter()
         .all(|s| (s.size - DVec2::splat(side)).abs().max_element() < side * 1e-11 && s.solid());
-    if charts.len() == 1 || grid {
+    if plan.is_none() && (charts.len() == 1 || grid) {
         let (scale, placements, method) = if charts.len() == 1 {
             (upper, job.single_chart(upper), PackMethod::SingleChart)
         } else {
@@ -399,7 +505,7 @@ pub fn pack(charts: &[UvChart], options: &PackOptions, token: &AtomicBool) -> Re
             result.limiting_chart = None;
             (scale, placements, PackMethod::SquareGrid)
         };
-        let fill = verify_float32_layout(charts, &placements, options, token)?
+        let fill = verify_float32_layout(charts, &placements, options, border_px as f64, token)?
             .ok_or(UvError::NoValidLayout)?;
         upper = scale;
         result.attempts = 1;
@@ -407,14 +513,19 @@ pub fn pack(charts: &[UvChart], options: &PackOptions, token: &AtomicBool) -> Re
         result.stop_reason = StopReason::Bound;
         result.accept(&job, scale, fill, placements, method);
     } else {
-        job.search(charts, upper, &mut result)?;
+        job.search(charts, plan, lower, upper, &mut result)?;
     }
     check_cancel(token)?;
     if result.placements.is_empty() {
-        return Err(UvError::NoValidLayout);
+        return Err(LayoutError {
+            chart: result.limiting_chart,
+            ..UvError::NoValidLayout.into()
+        });
     }
     // Include any final subpixel increase from normalized Float32 rounding.
-    result.upper_bound_percent = (percent * upper * upper).min(100.).max(result.fill_percent);
+    result.upper_bound_percent = (percent * upper * upper + pinned * 100. / (image.x * image.y))
+        .min(100.)
+        .max(result.fill_percent);
     result.record_time(&job);
     Ok(result)
 }

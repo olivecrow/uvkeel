@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "pack",
+  "inputs": {"charts":"../out/revision/edit/charts.json"},
+  "params": {"resolution_px":[512,256],"padding_px":4,"border_px":2,"groups":[{"name":"grain","charts":[7],"rotation":"fixed"}],"workers":1,"max_attempts":12},
+  "output_dir": "../out/revision/atlas"
+}

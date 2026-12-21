@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "transform-panels",
+  "inputs": {"charts":"charts.json"},
+  "params": {"charts":[7],"rotate_deg":90,"scale":[0.5,1],"flip_u":true,"offset_px":[2,4],"offset_uv":[0.025,0]},
+  "output_dir": "../out/align/transform"
+}

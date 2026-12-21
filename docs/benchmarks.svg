@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 912 993" width="912" height="993" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Elapsed time and fill after repacking. Higher fill fits more UV area. Shorter bars in the time column are faster.</title>
+  <desc id="desc">Artist · 377 islands / UVKeel CPU 5.06, 65.95%. Artist · 377 islands / UVPackmaster3 CUDA 5.70, 66.26%. Artist · 377 islands / UVPackmaster3 CPU 6.02, 64.51%. Artist · 377 islands / Blender Pack Islands 43.01, 45.62%. Artist · 377 islands / xatlas + NumPy 0.96, 51.60%. Unity · 1,215 islands / UVKeel CPU 5.03, 52.16%. Unity · 1,215 islands / UVPackmaster3 CUDA 6.00, 51.69%. Unity · 1,215 islands / UVPackmaster3 CPU 18.30, 50.69%. Unity · 1,215 islands / Blender Pack Islands 19.38, 31.58%. Unity · 1,215 islands / xatlas + NumPy 1.43, 41.19%. Smart UV · 1,576 islands / UVKeel CPU 5.03, 55.55%. Smart UV · 1,576 islands / UVPackmaster3 CUDA 5.99, 53.76%. Smart UV · 1,576 islands / UVPackmaster3 CPU 11.68, 52.76%. Smart UV · 1,576 islands / Blender Pack Islands 27.69, 33.72%. Smart UV · 1,576 islands / xatlas + NumPy 1.47, 45.43%. HighRoof · 7,273 islands / UVKeel CPU 5.03, 65.42%. HighRoof · 7,273 islands / UVPackmaster3 CUDA 37.54, 62.24%. HighRoof · 7,273 islands / UVPackmaster3 CPU* 36.95, 62.24%. HighRoof · 7,273 islands / Blender Pack Islands 0.66, 33.68%. HighRoof · 7,273 islands / xatlas + NumPy 1.19, 46.91%</desc>
+  <rect x="0" y="0" width="912" height="993" rx="12" fill="#f5f8fc"/>
+  <text x="24" y="36" font-size="22" font-weight="700" fill="#102e43">UVKeel  ·  2048² repacking</text>
+  <text x="886" y="35" font-size="16" font-weight="500" fill="#36536c" text-anchor="end">Three trials  ·  4 px minimum gap and border</text>
+  <rect x="12" y="55" width="888" height="222" rx="8" fill="#ffffff"/>
+  <text x="26" y="82" font-size="18" font-weight="700" fill="#193e56">Artist · 377 islands</text>
+  <text x="544" y="82" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Time  ·  0–45 s  ↓</text>
+  <text x="882" y="82" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Valid fill  ·  0–100%  ↑</text>
+  <text x="26" y="111" font-size="17" font-weight="700" fill="#005e50">UVKeel CPU</text>
+  <rect x="243" y="96" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="96" width="23.61" height="16" rx="2" fill="#007660"/>
+  <text x="544" y="111" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.06</text>
+  <rect x="571" y="96" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="96" width="137.18" height="16" rx="2" fill="#007660"/>
+  <text x="882" y="111" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">65.95%</text>
+  <text x="26" y="145" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CUDA</text>
+  <rect x="243" y="130" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="130" width="26.60" height="16" rx="2" fill="#415fae"/>
+  <text x="544" y="145" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.70</text>
+  <rect x="571" y="130" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="130" width="137.82" height="16" rx="2" fill="#415fae"/>
+  <text x="882" y="145" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">66.26%</text>
+  <text x="26" y="179" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CPU</text>
+  <rect x="243" y="164" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="164" width="28.09" height="16" rx="2" fill="#99502a"/>
+  <text x="544" y="179" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">6.02</text>
+  <rect x="571" y="164" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="164" width="134.18" height="16" rx="2" fill="#99502a"/>
+  <text x="882" y="179" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">64.51%</text>
+  <text x="26" y="213" font-size="17" font-weight="400" fill="#203d54">Blender Pack Islands</text>
+  <rect x="243" y="198" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="198" width="200.71" height="16" rx="2" fill="#49647a"/>
+  <text x="544" y="213" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">43.01</text>
+  <rect x="571" y="198" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="198" width="94.89" height="16" rx="2" fill="#49647a"/>
+  <text x="882" y="213" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">45.62%</text>
+  <text x="26" y="247" font-size="17" font-weight="400" fill="#203d54">xatlas + NumPy</text>
+  <rect x="243" y="232" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="232" width="4.48" height="16" rx="2" fill="#79509e"/>
+  <text x="544" y="247" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">0.96</text>
+  <rect x="571" y="232" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="232" width="107.33" height="16" rx="2" fill="#79509e"/>
+  <text x="882" y="247" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">51.60%</text>
+  <rect x="12" y="287" width="888" height="222" rx="8" fill="#ffffff"/>
+  <text x="26" y="314" font-size="18" font-weight="700" fill="#193e56">Unity · 1,215 islands</text>
+  <text x="544" y="314" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Time  ·  0–45 s  ↓</text>
+  <text x="882" y="314" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Valid fill  ·  0–100%  ↑</text>
+  <text x="26" y="343" font-size="17" font-weight="700" fill="#005e50">UVKeel CPU</text>
+  <rect x="243" y="328" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="328" width="23.47" height="16" rx="2" fill="#007660"/>
+  <text x="544" y="343" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.03</text>
+  <rect x="571" y="328" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="328" width="108.49" height="16" rx="2" fill="#007660"/>
+  <text x="882" y="343" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">52.16%</text>
+  <text x="26" y="377" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CUDA</text>
+  <rect x="243" y="362" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="362" width="28.00" height="16" rx="2" fill="#415fae"/>
+  <text x="544" y="377" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">6.00</text>
+  <rect x="571" y="362" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="362" width="107.52" height="16" rx="2" fill="#415fae"/>
+  <text x="882" y="377" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">51.69%</text>
+  <text x="26" y="411" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CPU</text>
+  <rect x="243" y="396" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="396" width="85.40" height="16" rx="2" fill="#99502a"/>
+  <text x="544" y="411" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">18.30</text>
+  <rect x="571" y="396" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="396" width="105.44" height="16" rx="2" fill="#99502a"/>
+  <text x="882" y="411" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">50.69%</text>
+  <text x="26" y="445" font-size="17" font-weight="400" fill="#203d54">Blender Pack Islands</text>
+  <rect x="243" y="430" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="430" width="90.44" height="16" rx="2" fill="#49647a"/>
+  <text x="544" y="445" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">19.38</text>
+  <rect x="571" y="430" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="430" width="65.69" height="16" rx="2" fill="#49647a"/>
+  <text x="882" y="445" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">31.58%</text>
+  <text x="26" y="479" font-size="17" font-weight="400" fill="#203d54">xatlas + NumPy</text>
+  <rect x="243" y="464" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="464" width="6.67" height="16" rx="2" fill="#79509e"/>
+  <text x="544" y="479" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">1.43</text>
+  <rect x="571" y="464" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="464" width="85.68" height="16" rx="2" fill="#79509e"/>
+  <text x="882" y="479" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">41.19%</text>
+  <rect x="12" y="519" width="888" height="222" rx="8" fill="#ffffff"/>
+  <text x="26" y="546" font-size="18" font-weight="700" fill="#193e56">Smart UV · 1,576 islands</text>
+  <text x="544" y="546" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Time  ·  0–45 s  ↓</text>
+  <text x="882" y="546" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Valid fill  ·  0–100%  ↑</text>
+  <text x="26" y="575" font-size="17" font-weight="700" fill="#005e50">UVKeel CPU</text>
+  <rect x="243" y="560" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="560" width="23.47" height="16" rx="2" fill="#007660"/>
+  <text x="544" y="575" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.03</text>
+  <rect x="571" y="560" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="560" width="115.54" height="16" rx="2" fill="#007660"/>
+  <text x="882" y="575" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">55.55%</text>
+  <text x="26" y="609" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CUDA</text>
+  <rect x="243" y="594" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="594" width="27.95" height="16" rx="2" fill="#415fae"/>
+  <text x="544" y="609" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.99</text>
+  <rect x="571" y="594" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="594" width="111.82" height="16" rx="2" fill="#415fae"/>
+  <text x="882" y="609" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">53.76%</text>
+  <text x="26" y="643" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CPU</text>
+  <rect x="243" y="628" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="628" width="54.51" height="16" rx="2" fill="#99502a"/>
+  <text x="544" y="643" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">11.68</text>
+  <rect x="571" y="628" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="628" width="109.74" height="16" rx="2" fill="#99502a"/>
+  <text x="882" y="643" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">52.76%</text>
+  <text x="26" y="677" font-size="17" font-weight="400" fill="#203d54">Blender Pack Islands</text>
+  <rect x="243" y="662" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="662" width="129.22" height="16" rx="2" fill="#49647a"/>
+  <text x="544" y="677" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">27.69</text>
+  <rect x="571" y="662" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="662" width="70.14" height="16" rx="2" fill="#49647a"/>
+  <text x="882" y="677" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">33.72%</text>
+  <text x="26" y="711" font-size="17" font-weight="400" fill="#203d54">xatlas + NumPy</text>
+  <rect x="243" y="696" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="696" width="6.86" height="16" rx="2" fill="#79509e"/>
+  <text x="544" y="711" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">1.47</text>
+  <rect x="571" y="696" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="696" width="94.49" height="16" rx="2" fill="#79509e"/>
+  <text x="882" y="711" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">45.43%</text>
+  <rect x="12" y="751" width="888" height="222" rx="8" fill="#ffffff"/>
+  <text x="26" y="778" font-size="18" font-weight="700" fill="#193e56">HighRoof · 7,273 islands</text>
+  <text x="544" y="778" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Time  ·  0–45 s  ↓</text>
+  <text x="882" y="778" font-size="16" font-weight="600" fill="#36536c" text-anchor="end">Valid fill  ·  0–100%  ↑</text>
+  <text x="26" y="807" font-size="17" font-weight="700" fill="#005e50">UVKeel CPU</text>
+  <rect x="243" y="792" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="792" width="23.47" height="16" rx="2" fill="#007660"/>
+  <text x="544" y="807" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">5.03</text>
+  <rect x="571" y="792" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="792" width="136.07" height="16" rx="2" fill="#007660"/>
+  <text x="882" y="807" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">65.42%</text>
+  <text x="26" y="841" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CUDA</text>
+  <rect x="243" y="826" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="826" width="175.19" height="16" rx="2" fill="#415fae"/>
+  <text x="544" y="841" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">37.54</text>
+  <rect x="571" y="826" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="826" width="129.46" height="16" rx="2" fill="#415fae"/>
+  <text x="882" y="841" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">62.24%</text>
+  <text x="26" y="875" font-size="17" font-weight="400" fill="#203d54">UVPackmaster3 CPU*</text>
+  <rect x="243" y="860" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="860" width="172.43" height="16" rx="2" fill="#99502a"/>
+  <text x="544" y="875" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">36.95</text>
+  <rect x="571" y="860" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="860" width="129.46" height="16" rx="2" fill="#99502a"/>
+  <text x="882" y="875" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">62.24%</text>
+  <text x="26" y="909" font-size="17" font-weight="400" fill="#203d54">Blender Pack Islands</text>
+  <rect x="243" y="894" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="894" width="3.08" height="16" rx="2" fill="#49647a"/>
+  <text x="544" y="909" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">0.66</text>
+  <rect x="571" y="894" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="894" width="70.05" height="16" rx="2" fill="#49647a"/>
+  <text x="882" y="909" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">33.68%</text>
+  <text x="26" y="943" font-size="17" font-weight="400" fill="#203d54">xatlas + NumPy</text>
+  <rect x="243" y="928" width="210" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="243" y="928" width="5.55" height="16" rx="2" fill="#79509e"/>
+  <text x="544" y="943" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">1.19</text>
+  <rect x="571" y="928" width="208" height="16" rx="2" fill="#e8eef5"/>
+  <rect x="571" y="928" width="97.57" height="16" rx="2" fill="#79509e"/>
+  <text x="882" y="943" font-size="17" font-weight="600" fill="#152f44" text-anchor="end">46.91%</text>
+</svg>

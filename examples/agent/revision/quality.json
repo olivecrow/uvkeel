@@ -1,0 +1,6 @@
+{
+  "interface_version": 1,
+  "request_id": "quality",
+  "inputs": {"mesh":"panel.obj","charts":"raw.json"},
+  "params": {"max_axis_ratio":1.5}
+}

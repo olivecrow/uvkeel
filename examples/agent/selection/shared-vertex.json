@@ -1,0 +1,6 @@
+{
+  "interface_version": 1,
+  "request_id": "shared-vertex",
+  "inputs": {"mesh":"duplicates.obj","chart_ids":"islands.json"},
+  "params": {"resolution_px":[2048,1024],"vertices":[0]}
+}

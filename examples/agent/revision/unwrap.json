@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "unwrap",
+  "inputs": {"mesh":"panel.obj"},
+  "params": {"mode":"planar"},
+  "output_dir": "../out/revision/unwrap"
+}

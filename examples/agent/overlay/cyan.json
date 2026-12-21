@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "overlay-cyan",
+  "inputs": {"texture": "fabric.png", "charts": "charts.json"},
+  "params": {"line_color": "#00FFFF", "line_width_px": 2, "opacity": 1},
+  "output_dir": "../out/overlay/cyan"
+}

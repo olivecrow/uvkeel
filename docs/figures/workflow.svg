@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="244" viewBox="0 0 828 244" role="img" aria-labelledby="title desc">
+<title id="title">Measure, relax and pack the sample panel</title><desc id="desc">Chart 7 has an off-center UV vertex. Relax moves that vertex to the center with the boundary fixed. Pack fits charts 7 and 91 into the same atlas with a 4 px gap and 2 px border.</desc>
+<rect x="0" y="0" width="828" height="244" fill="#0e202a" rx="12"/>
+<g stroke-linejoin="round">
+<path d="M239 20V224M478 20V224" fill="none" stroke="#345261" stroke-width="1"/>
+<text x="119.5" y="32" font-size="18" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Chart 7 before relax</text>
+<path d="M52.5 190L186.5 190L186.5 56L52.5 56Z" fill="#174a4a" stroke="#79e4c2" stroke-width="1.7"/>
+<path d="M52.5 190L146.3 129.7L186.5 56M186.5 190L146.3 129.7L52.5 56" fill="none" stroke="#79e4c2" stroke-width="1.6"/>
+<path d="M114.5 123h10M119.5 118v10" fill="none" stroke="#f2f7fa" stroke-width="1.8"/>
+<circle cx="146.3" cy="129.7" r="6.5" fill="#ffcb7a" stroke="#0e202a" stroke-width="2"/>
+<text x="119.5" y="222" font-size="17" fill="#ffcb7a" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Peak axis ratio  1.69</text>
+<text x="358.5" y="32" font-size="18" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Chart 7 after relax</text>
+<path d="M291.5 190L425.5 190L425.5 56L291.5 56Z" fill="#174a4a" stroke="#79e4c2" stroke-width="1.7"/>
+<path d="M291.5 190L358.5 123L425.5 56M425.5 190L358.5 123L291.5 56" fill="none" stroke="#79e4c2" stroke-width="1.6"/>
+<circle cx="358.5" cy="123" r="6.5" fill="#79e4c2" stroke="#0e202a" stroke-width="2"/>
+<text x="358.5" y="222" font-size="17" fill="#79e4c2" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Peak axis ratio  1.00</text>
+<text x="653" y="32" font-size="18" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">Charts 7 and 91 after pack</text>
+<rect x="511" y="52" width="284" height="142" fill="#142f3b" stroke="#b6cdd7"/>
+<path d="M512.11 192.89L651.89 192.89L651.89 53.11L512.11 53.11Z" fill="#174a4a" stroke="#79e4c2" stroke-width="1.7"/>
+<path d="M512.11 192.89L582 123L651.89 53.11M651.89 192.89L582 123L512.11 53.11" fill="none" stroke="#79e4c2" stroke-width="1.6"/>
+<circle cx="582" cy="123" r="5" fill="#79e4c2" stroke="#0e202a" stroke-width="1.5"/>
+<path d="M654.11 192.89L793.89 192.89L793.89 109.02Z" fill="#60492c" stroke="#ffcb7a" stroke-width="1.5"/>
+<text x="582" y="93" font-size="18" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">7</text>
+<text x="747" y="166" font-size="17" fill="#f2f7fa" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">91</text>
+<text x="653" y="222" font-size="16" fill="#b6cdd7" font-family="Arial, sans-serif" text-anchor="middle" font-weight="bold">512 × 256  /  4 px gap  /  2 px border</text>
+</g></svg>

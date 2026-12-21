@@ -328,6 +328,18 @@ struct Audit<'a> {
 pub fn validate(
     triangles: &[UvTriangle],
     options: &ValidationOptions,
+    flags: Option<&mut [u8]>,
+    token: &AtomicBool,
+) -> Result<ValidationSummary> {
+    validate_with_border(triangles, options, options.padding, flags, token)
+}
+
+/// Validate using an independent atlas-edge margin in pixels. The inter-chart
+/// distance remains `options.padding`, including for faces in a rigid group.
+pub fn validate_with_border(
+    triangles: &[UvTriangle],
+    options: &ValidationOptions,
+    border: f64,
     mut flags: Option<&mut [u8]>,
     token: &AtomicBool,
 ) -> Result<ValidationSummary> {
@@ -340,6 +352,8 @@ pub fn validate(
         || size.min_element() <= 0.
         || !padding.is_finite()
         || padding < 0.
+        || !border.is_finite()
+        || border < 0.
         || options.budget == 0
         || flags.as_ref().is_some_and(|v| v.len() != n)
     {
@@ -365,8 +379,8 @@ pub fn validate(
             return Err(UvError::InvalidInput);
         }
         let outside = options.check_bounds
-            && (bounds.min.min_element() < padding
-                || bounds.max.cmpgt(size - DVec2::splat(padding)).any());
+            && (bounds.min.min_element() < border
+                || bounds.max.cmpgt(size - DVec2::splat(border)).any());
         summary.outside += usize::from(outside);
         if capacity != 0 {
             boxes.push(bounds);

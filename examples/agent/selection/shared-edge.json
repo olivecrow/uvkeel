@@ -1,0 +1,6 @@
+{
+  "interface_version": 1,
+  "request_id": "shared-edge",
+  "inputs": {"mesh":"duplicates.obj","chart_ids":"islands.json"},
+  "params": {"resolution_px":[2048,1024],"edges":[[0,1]]}
+}

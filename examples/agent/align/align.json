@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "align-panels",
+  "inputs": {"charts":"charts.json","groups":"groups.json"},
+  "params": {"align_v":"min","snap_px":4},
+  "output_dir": "../out/align/align"
+}

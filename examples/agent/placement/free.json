@@ -1,0 +1,14 @@
+{
+  "interface_version": 1,
+  "request_id": "placement-free",
+  "inputs": {"charts":"blocks.json"},
+  "params": {
+    "resolution_px": [256,192],
+    "padding_px": 5,
+    "rotation": "fixed",
+    "workers": 1,
+    "max_attempts": 24,
+    "groups": [{"name":"pair","charts":[1,2],"layout":"free","rotation":"fixed"}]
+  },
+  "output_dir": "../out/placement/free"
+}

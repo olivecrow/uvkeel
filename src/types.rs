@@ -89,6 +89,7 @@ pub enum UpperBoundReason {
     ChartExtent = 1,
     SquareGrid = 2,
     RectangleArea = 3,
+    DensityLimit = 4,
 }
 
 /// Witness pair in original triangle order. False indicates a short gutter.

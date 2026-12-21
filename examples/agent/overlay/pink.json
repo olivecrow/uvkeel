@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "overlay-pink",
+  "inputs": {"texture": "fabric.png", "charts": "charts.json"},
+  "params": {"line_color": "#FF35B8", "line_width_px": 2, "opacity": 1},
+  "output_dir": "../out/overlay/pink"
+}

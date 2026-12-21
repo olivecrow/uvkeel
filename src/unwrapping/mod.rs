@@ -1,5 +1,6 @@
 //! Triangle-corner parameterization. A vertex may have several images across a cut.
 mod partition;
+pub mod relax;
 mod solver;
 pub(crate) mod topology;
 use crate::{

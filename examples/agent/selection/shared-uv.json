@@ -1,0 +1,6 @@
+{
+  "interface_version": 1,
+  "request_id": "shared-uv",
+  "inputs": {"mesh":"duplicates.obj","chart_ids":"islands.json"},
+  "params": {"resolution_px":[2048,1024],"edge_corners":[0],"match_by":"position_uv"}
+}

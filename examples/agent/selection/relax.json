@@ -1,0 +1,7 @@
+{
+  "interface_version": 1,
+  "request_id": "relax",
+  "inputs": {"mesh":"../revision/panel.obj","charts":"../revision/raw.json","selection":"../out/selection/center/selection.json"},
+  "params": {"charts":"selection"},
+  "output_dir": "../out/selection/edit"
+}

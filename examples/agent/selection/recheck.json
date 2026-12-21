@@ -1,0 +1,6 @@
+{
+  "interface_version": 1,
+  "request_id": "recheck-selection",
+  "inputs": {"mesh":"../revision/panel.obj","charts":"../out/selection/edit/charts.json"},
+  "params": {}
+}

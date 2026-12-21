@@ -19,6 +19,9 @@ fn corners(chart: &[usize]) -> impl Iterator<Item = usize> + '_ {
     chart.iter().flat_map(|&i| 3 * i..3 * i + 3)
 }
 pub(super) fn world_up(t: &Topology, chart: &[usize], uv: &[DVec2]) -> DVec2 {
+    height_rotation(t, chart, uv).unwrap_or(DVec2::X)
+}
+fn height_rotation(t: &Topology, chart: &[usize], uv: &[DVec2]) -> Option<DVec2> {
     // Gradient of world height in UV space, integrated over chart triangles.
     let mut up = DVec2::ZERO;
     for &i in chart {
@@ -27,11 +30,10 @@ pub(super) fn world_up(t: &Topology, chart: &[usize], uv: &[DVec2]) -> DVec2 {
         let v = uv[3 * i + 2] - uv[3 * i];
         up += ((c - a) * u - (b - a) * v).perp() * u.perp_dot(v).signum();
     }
-    up.try_normalize()
-        .map_or(DVec2::X, |q| DVec2::new(q.y, q.x))
+    up.try_normalize().map(|q| DVec2::new(q.y, q.x))
 }
 
-fn bounds(chart: &[usize], uv: &[DVec2]) -> (DVec2, DVec2) {
+pub(super) fn bounds(chart: &[usize], uv: &[DVec2]) -> (DVec2, DVec2) {
     corners(chart).fold((DVec2::INFINITY, DVec2::NEG_INFINITY), |(lo, hi), e| {
         (lo.min(uv[e]), hi.max(uv[e]))
     })
@@ -39,7 +41,18 @@ fn bounds(chart: &[usize], uv: &[DVec2]) -> (DVec2, DVec2) {
 fn rotate_to_x(u: DVec2) -> DVec2 {
     DVec2::new(u.x, -u.y).try_normalize().unwrap_or(DVec2::X)
 }
-fn is_boundary(t: &Topology, out: &MapResult, e: usize) -> bool {
+#[derive(Clone, Copy)]
+pub(super) struct Surface<'a> {
+    pub topology: Option<&'a Topology>,
+    pub boundary: Option<&'a [bool]>,
+}
+fn is_boundary(surface: Surface<'_>, out: &MapResult, e: usize) -> bool {
+    if let Some(boundary) = surface.boundary {
+        return boundary[e];
+    }
+    let Some(t) = surface.topology else {
+        return true;
+    };
     let Some((j, k)) = t.mesh.faces[e / 3].neighbor(e % 3) else {
         return true;
     };
@@ -177,7 +190,7 @@ impl Band {
         }
         Ok(())
     }
-    fn contains(&self, p: DVec2, c: &MapOptions) -> bool {
+    pub(super) fn contains(&self, p: DVec2, c: &MapOptions) -> bool {
         let exported = (p / c.size()).as_vec2().as_dvec2() * c.size();
         (0..2).all(|k| {
             self.tile == Some(k)
@@ -202,16 +215,19 @@ pub(super) fn density(t: &Topology, c: &MapOptions, chart: &[usize], uv: &[DVec2
     Ok(scale)
 }
 
-fn align_chart(t: &Topology, c: &MapOptions, chart: &[usize], out: &mut MapResult) -> Result<()> {
+fn align_chart(t: Surface<'_>, c: &MapOptions, chart: &[usize], out: &mut MapResult) -> Result<()> {
     let edge = |i: usize| out.uvs[next(i)] - out.uvs[i];
     let align = match c.align {
-        Align::WorldUp => world_up(t, chart, &out.uvs),
+        Align::WorldUp => {
+            height_rotation(t.topology.ok_or(UvError::InvalidInput)?, chart, &out.uvs)
+                .ok_or(UvError::DegenerateGeometry)?
+        }
         Align::LongestEdge => rotate_to_x(
             corners(chart)
                 .filter(|&e| is_boundary(t, out, e))
                 .map(edge)
                 .max_by(|a, b| a.length_squared().total_cmp(&b.length_squared()))
-                .unwrap_or(DVec2::X),
+                .ok_or(UvError::DegenerateGeometry)?,
         ),
         Align::Bounds => min_box(chart, &out.uvs),
         _ => DVec2::X,
@@ -225,7 +241,7 @@ fn align_chart(t: &Topology, c: &MapOptions, chart: &[usize], out: &mut MapResul
     }
     let mut scale = c.scale;
     if c.normalize_density {
-        scale *= density(t, c, chart, &out.uvs)?;
+        scale *= density(t.topology.ok_or(UvError::InvalidInput)?, c, chart, &out.uvs)?;
     }
     if c.flip_u {
         scale.x = -scale.x
@@ -264,7 +280,7 @@ struct Shape {
     signed_area: f64,
 }
 impl Shape {
-    fn new(t: &Topology, chart: &[usize], out: &MapResult) -> Option<Self> {
+    fn new(t: Surface<'_>, chart: &[usize], out: &MapResult) -> Option<Self> {
         let uv: Vec<_> = corners(chart).map(|e| out.uvs[e]).collect();
         let mut edges: Vec<_> = corners(chart)
             .enumerate()
@@ -471,7 +487,7 @@ impl StackIndex {
 
     pub(super) fn apply(
         &mut self,
-        t: &Topology,
+        t: Surface<'_>,
         charts: &[Vec<usize>],
         out: &mut MapResult,
         mode: Stack,
@@ -522,6 +538,7 @@ impl StackIndex {
                                 out.uvs[e] = p;
                             }
                             out.intentional_stacks += 1;
+                            out.stacked_charts.push(out.chart_ids[chart[0]]);
                         }
                         continue 'charts;
                     }
@@ -533,13 +550,14 @@ impl StackIndex {
     }
 }
 
-pub(super) fn prepare(
-    t: &Topology,
+pub(super) fn apply(
+    t: Surface<'_>,
     c: &MapOptions,
     charts: &[Vec<usize>],
     out: &mut MapResult,
+    stacks: &mut StackIndex,
     token: &AtomicBool,
-) -> Result<Option<Band>> {
+) -> Result<()> {
     let band = c.trim_rect.map(|r| Band::new(c, r)).transpose()?;
     for chart in charts {
         check_cancel(token)?;
@@ -548,10 +566,11 @@ pub(super) fn prepare(
             b.fit(c, chart, &mut out.uvs)?
         }
     }
-    Ok(band)
+    stacks.apply(t, charts, out, c.stack, token)?;
+    offset(c, charts, out, band.as_ref())
 }
 
-pub(super) fn offset(
+fn offset(
     c: &MapOptions,
     charts: &[Vec<usize>],
     out: &mut MapResult,
