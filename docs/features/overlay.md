@@ -2,7 +2,7 @@
 
 Draws saved UV edges on a copy of a PNG without repacking.
 
-Use a development build with `overlay` in `uvkeel describe --json`. From the package root with a fresh examples folder, run
+Use a build with `overlay` in `uvkeel describe --json`. From the package root with a fresh examples folder, run
 
 ```sh
 uvkeel describe overlay --schema --json

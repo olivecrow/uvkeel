@@ -1,6 +1,6 @@
 # UVKeel
 
-**v1.0.0-beta.1 · JSON CLI, Rust and C · CPU · MIT**
+**v1.0.0-beta.2 · JSON CLI, Rust and C · CPU · MIT**
 
 [All features](docs/usage.md) · [Agent quick start](AGENTS.md#quick-start) · [CLI](docs/cli.md) · [Rust and C](docs/integration.md) · [Comparison notes](docs/measurements.md) · [Benchmarks](#packing-benchmarks)
 
@@ -14,8 +14,8 @@ The published Windows x64 archive needs no installer. In PowerShell from an empt
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$zip = 'UVKeel-v1.0.0-beta.1-windows-x86_64.zip'
-gh release download v1.0.0-beta.1 --repo olivecrow/uvkeel --pattern $zip --pattern SHA256SUMS.txt
+$zip = 'UVKeel-v1.0.0-beta.2-windows-x86_64.zip'
+gh release download v1.0.0-beta.2 --repo olivecrow/uvkeel --pattern $zip --pattern SHA256SUMS.txt
 if ($LASTEXITCODE) { throw 'Download failed' }
 $rows = @(Get-Content SHA256SUMS.txt | Where-Object { $_ -cmatch ('^[a-fA-F0-9]{64}\s+\*?' + [regex]::Escape($zip) + '$') })
 if ($rows.Count -ne 1 -or (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne $rows[0].Substring(0,64)) { throw 'Checksum mismatch' }
@@ -25,7 +25,7 @@ Set-Location -LiteralPath 'UVKeel'
 .\uvkeel.exe describe --json
 ```
 
-Confirm `tool` is `uvkeel`, `release_tag` is `v1.0.0-beta.1` and `interface_version` is 1. Use the guides shipped with that build. Check discovery before using features in this checkout.
+Confirm `tool` is `uvkeel`, `release_tag` is `v1.0.0-beta.2` and `interface_version` is 1. Use the guides shipped with that build. Check discovery before using features in this checkout.
 
 ### Platform targets
 
@@ -33,11 +33,11 @@ Windows, macOS and Linux are development targets. Only Windows x64 has a verifie
 
 ### Find a feature offline
 
-When discovery includes `documentation`, use `uvkeel describe --features --json` and `uvkeel describe --feature check --json`. See the [categorized guides](docs/usage.md) for walkthroughs. These lookups are available in the development build.
+When discovery includes `documentation`, use `uvkeel describe --features --json` and `uvkeel describe --feature check --json`. See the [categorized guides](docs/usage.md) for walkthroughs. These lookups are included in this beta.
 
 ## Run a two-island job
 
-Download the [Windows x64 ZIP](https://github.com/olivecrow/uvkeel/releases/download/v1.0.0-beta.1/UVKeel-v1.0.0-beta.1-windows-x86_64.zip) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/olivecrow/uvkeel/releases/download/v1.0.0-beta.1/SHA256SUMS.txt). Extract into a new folder. In PowerShell from that folder, run
+Download the [Windows x64 ZIP](https://github.com/olivecrow/uvkeel/releases/download/v1.0.0-beta.2/UVKeel-v1.0.0-beta.2-windows-x86_64.zip) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/olivecrow/uvkeel/releases/download/v1.0.0-beta.2/SHA256SUMS.txt). Extract into a new folder. In PowerShell from that folder, run
 
 ```powershell
 .\uvkeel.exe describe --json
@@ -51,7 +51,7 @@ For source builds, use Rust 1.94.1 or newer and `cargo build --locked --release 
 
 ## Inspect an existing texture
 
-This job requires a development build that lists `overlay` under `operations`. From the root of a fresh source checkout after the build above, run
+This job requires a build that lists `overlay` under `operations`. From the package root with its executable on PATH, run
 
 ```sh
 uvkeel overlay --request examples/agent/overlay/cyan.json --json
@@ -79,7 +79,7 @@ Use `-- --plot` to print the triangle coordinates. The layout can vary with the 
 
 ## Choose your starting point
 
-A chart is one UV island. An atlas holds the packed islands in one texture. Check `operations` in `uvkeel describe --json` before using these jobs. Some require a source build.
+A chart is one UV island. An atlas holds the packed islands in one texture. Check `operations` in `uvkeel describe --json` before using these jobs. Older builds may lack some operations.
 
 | Goal | Job | Expected result |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ A chart is one UV island. An atlas holds the packed islands in one texture. Chec
 
 [Revise a chart](docs/revisions.md) before packing. [Compare group layouts](docs/cli.md#group-packing) for rows, grain direction or fixed coordinates. [Reuse an atlas](docs/revisions.md#reuse-and-rebake) to limit movement and identify rebake areas.
 
-For indexed geometry, see the [Rust seam example](examples/manual_seam.rs). The development CLI and [mapping library](docs/integration.md) support [trim placement](docs/features/trim.md) and [intentional stacking](docs/features/stack.md).
+For indexed geometry, see the [Rust seam example](examples/manual_seam.rs). The CLI and [mapping library](docs/integration.md) support [trim placement](docs/features/trim.md) and [intentional stacking](docs/features/stack.md).
 
 ## Use the library
 
