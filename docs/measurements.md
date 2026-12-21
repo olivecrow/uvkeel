@@ -1,5 +1,62 @@
 # UV measurements
 
+## Development repacking
+
+20 December 2026 UTC · `90b077b` · Windows 11 x64, Ryzen 5 5600X, RTX 3070. UVKeel used the [Rust example](../examples/uv_bench.rs) built with locked release settings. UVPackmaster3 3.4.4 ran in Blender 5.3.1 with 12 CPU threads or CUDA. Both used a 2048² atlas, automatic pre-rotation, 90° turns and a five-second search setting. UVKeel used 12 workers, seed 37 and 4 px padding. UVPackmaster3 used precision 2000 and a 5 px input margin. The common test requires **4 px after Float32 storage** between islands and at the tile edge.
+
+The earlier input binaries were unavailable. For each original layout we recovered the chart IDs and ordered Float32 corners of the archived .NET packer’s median-fill atlas from the study viewer. We kept scale, orientation and corner order. All engines received the same UVs. Blender used planar geometry for these fixed UV islands. Changes in starting orientation make this a new repacking test. Compare the engines within this table. The [original study](#packing-a-fixed-layout) used other coordinates.
+
+| Input and islands | Packer | Three times in seconds | Median s | Passed | Median valid fill |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Artist · 377 | UVKeel CPU | 5.073 / 5.055 / 5.062 | 5.06 | 3/3 | 65.95% |
+| Artist · 377 | UVPackmaster3 CUDA | 5.575 / 5.702 / 5.712 | 5.70 | 3/3 | 66.26% |
+| Artist · 377 | UVPackmaster3 CPU | 6.516 / 5.939 / 6.024 | 6.02 | 3/3 | 64.51% |
+| Artist · 377 | Blender Pack Islands | 43.010 / 41.953 / 47.035 | 43.01 | 3/3 | 45.62% |
+| Artist · 377 | xatlas + NumPy | 1.013 / 0.956 / 0.959 | 0.96 | 3/3 | 51.60% |
+| Unity · 1,215 | UVKeel CPU | 5.110 / 5.026 / 5.020 | 5.03 | 3/3 | 52.16% |
+| Unity · 1,215 | UVPackmaster3 CUDA | 6.026 / 5.997 / 5.803 | 6.00 | 3/3 | 51.69% |
+| Unity · 1,215 | UVPackmaster3 CPU | 17.788 / 18.366 / 18.297 | 18.30 | 3/3 | 50.69% |
+| Unity · 1,215 | Blender Pack Islands | 19.259 / 21.432 / 19.384 | 19.38 | 3/3 | 31.58% |
+| Unity · 1,215 | xatlas + NumPy | 1.437 / 1.434 / 1.279 | 1.43 | 3/3 | 41.19% |
+| Smart UV · 1,576 | UVKeel CPU | 5.035 / 5.033 / 5.035 | 5.03 | 3/3 | 55.55% |
+| Smart UV · 1,576 | UVPackmaster3 CUDA | 5.984 / 6.288 / 5.990 | 5.99 | 3/3 | 53.76% |
+| Smart UV · 1,576 | UVPackmaster3 CPU | 11.682 / 11.527 / 12.903 | 11.68 | 3/3 | 52.76% |
+| Smart UV · 1,576 | Blender Pack Islands | 28.067 / 27.689 / 26.453 | 27.69 | 3/3 | 33.72% |
+| Smart UV · 1,576 | xatlas + NumPy | 1.397 / 1.564 / 1.471 | 1.47 | 3/3 | 45.43% |
+| HighRoof · 7,273 | UVKeel CPU | 5.069 / 5.029 / 5.033 | 5.03 | 3/3 | 65.42% |
+| HighRoof · 7,273 | UVPackmaster3 CUDA | 13.261 / 37.542 / 38.839 | 37.54 | 3/3 | 62.24% |
+| HighRoof · 7,273 | UVPackmaster3 CPU | 34.392 / 36.949 / 42.613 | 36.95 | 2/3 | 62.24% |
+| HighRoof · 7,273 | Blender Pack Islands | 0.770 / 0.661 / 0.656 | 0.66 | 3/3 | 33.68% |
+| HighRoof · 7,273 | xatlas + NumPy | 1.291 / 1.194 / 1.123 | 1.19 | 3/3 | 46.91% |
+
+Time medians include failed validation attempts. UVKeel ran in a fresh process with input and binary output included. UVPackmaster3 timing covers its operator in a running Blender, including engine startup, excluding mesh creation and the test harness writing the result. The UVPackmaster3 session warmed up both devices. Device order alternated between rounds. UVKeel ran separately with rotating input order. This shared PC was not isolated. On HighRoof alone CUDA ranged from 13.26 to 38.84 s.
+
+The same independent C# checker measured area, overlaps, gaps, border and collapsed triangles on all 60 scored outputs and 12 uncorrected xatlas layouts. Each island also had to match its input under a single global scale and per-island rotation and translation within 0.002 px. All UVKeel, CUDA, Blender and corrected xatlas results passed. On the third HighRoof CPU attempt UVPackmaster3 reached 61.51% with two short gaps and a minimum of 3.9968 px. The scored table excludes that fill. The binary SHA-256 was `88367bb6cdde9b5ebe407ce68c48cb395bfc175abd98c6a6607bf291a86e41a1` for UVKeel.
+
+### Blender and Python packers
+
+Blender 5.3.1 used built-in `bpy.ops.uv.pack_islands` in a factory session without add-ons. Use concave boundaries, cardinal rotations, scaling, no overlap merging and a fractional margin of 4.01/2048. The extra 0.01 px protects against rounding. Time the operator on a fresh mesh each trial. Both Blender and xatlas ran their own search to completion without a five-second budget.
+
+Python 3.11.9 used xatlas 0.0.11 and NumPy 2.4.6. For each island, weld equal vertex IDs with identical UVs. Pass Float32 UVs in 2048-pixel units, UInt32 faces and a column of island IDs as face materials to `Atlas.add_uv_mesh`. Request resolution 2048 and padding 5 with both rotation flags off. Keep other defaults. The output dimensions were 3496 × 3459, 3913 × 3615, 3726 × 3694 and 3667 × 3666 in table order. Fit the longer axis into the square tile using the same scale on both axes. The timed interval includes atlas creation, packing, reading the result and the following NumPy adjustment. It excludes imports, input decoding and disk output.
+
+1. Convert normalized output to pixels. On each axis subtract 0.5, multiply by `(2048 - 8.02) / (max(width, height) - 1)` and add 4.01.
+2. Measure each island’s original and packed axis-aligned bounds. Use the smallest packed-to-original extent ratio across all islands and both axes as a common scale.
+3. Place each original island at its packed box center with that scale. Save normalized Float32 corners in their original order.
+
+The first step alone passed clearance in all 12 runs but failed the common-scale check in all 12. The table counts only the complete **xatlas + NumPy** workflow. During setup, normalized input also yielded only 4,586 groups on HighRoof. Pixel units recovered all 7,273. Neither setup trials nor uncorrected layouts count as additional scored runs.
+
+## Development unwrapping
+
+A new import of the sewing machine supplied identical positions and 23,905 ordered triangles to all three tools. Each ran once to warm up, then three times. The input contains the same Float32 coordinates and blank UVs. For the 66° comparison, set Smart UV Project to 66°, island margin 0.002, area weight 0 and aspect correction on. Use `uv_bench fresh.mesh 66 auto 4` with 12 workers. This measures an unwrap operation in memory, excluding packing on the Rust side. Smart UV Project includes its built-in layout. The ratio is the area-weighted mean of the larger UV stretch axis divided by the smaller one.
+
+| Method | Warm-up ms | Three times in ms | Median ms | Islands | Mean ratio |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| UVKeel | 82.586 | 77.726 / 99.876 / 79.545 | 79.545 | 609 | 1.008522 |
+| Blender Smart UV | 103.682 | 106.249 / 147.512 / 101.468 | 106.249 | 1,332 | 1.121014 |
+| Python xatlas, defaults | 1,265.934 | 1,260.185 / 1,239.714 / 1,270.942 | 1,260.185 | 1,169 | 1.039244 |
+
+The UVKeel example verified positive Jacobians and no self-overlap within each chart. Blender had no flipped triangles. For xatlas, merge exact XYZ duplicates into 11,952 vertices before timing. Time `Atlas()`, `add_mesh`, default `generate()` and retrieval of the 1299 × 1292 layout. Check the corner mapping and calculate stretch in pixel space. The 550 mirrored islands contained 11,463 triangles. Each island had consistent winding internally. This default unwrap includes packing and uses its own seam choices. These checks do not establish a shared final packed clearance. The mesh input SHA-256 was `cf927d5b0d133dc6ad7436d021a523fb68b00abf1c765a4c592384c074607efd`. The source assets remain external to this package.
+
 ## Editing before packing · December 2026
 
 Windows x64, local optimized source build. See the [job sequence and metric definitions](revisions.md). The production meshes are external. The small [panel jobs](../examples/agent/revision/) exercise the same interfaces.
@@ -88,7 +145,7 @@ The Rust engine in these runs was **0.1.0, ABI 2**. UVKeel's beta source package
 | Sewing · Smart UV | 1,576 | 56.13% | 54.73% | 54.73% | 5.08 / 6.09 / 18.45 |
 | HighRoof · planar | 7,273 | 64.83% | 62.25% | 62.25% | 5.04 / 11.27 / 33.59 |
 
-The [README chart](../README.md#packing-benchmarks) uses the archived `packing.csv` rows for `rust_auto5`, `p2000m5_cuda_5s_auto` and `p2000m5_cpu_5s_auto`. Values use the median `wall_ms` converted to seconds and median `fill` in percent.
+The table above uses the archived `packing.csv` rows for `rust_auto5`, `p2000m5_cuda_5s_auto` and `p2000m5_cpu_5s_auto`. Values use the median `wall_ms` converted to seconds and median `fill` in percent.
 
 The table covers the four original fixed inputs from two meshes. Each cell is the median of five sequential runs on Windows x64, Ryzen 5 5600X, RTX 3070 8 GB. Each engine could pre-align the islands and rotate in 90° steps. Mirroring was disabled. The five-second setting controlled search. Measured elapsed time includes the operation through return, excluding loading, preparation, saving, warm-up and external scoring.
 

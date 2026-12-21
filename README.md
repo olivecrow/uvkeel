@@ -124,13 +124,17 @@ Expect `UVKeel ABI 0x00010002, triangle check 0`. The [header](include/uv_tools.
 
 ### Packing benchmarks
 
-In four fixed layouts the **earlier UVKeel packer** finished sooner than both UVPackmaster3 backends. It filled more of the atlas than CUDA in three layouts. On the 1,215-island layout, CUDA filled **51.28%** versus **50.74%** for Rust.
+**Development `90b077b`.** UVKeel passed **12/12** clearance and shape checks. It used the most atlas area on three layouts and took **5.03–5.06 s**. UVPackmaster3 CUDA led on Artist with **66.26%** fill to UVKeel’s **65.95%**.
 
-![Packing medians on four layouts. Rust took 5.04 to 5.08 s, UVPackmaster3 CUDA 5.64 to 11.27 s and CPU 5.84 to 33.59 s. Higher fill is better.](docs/benchmarks.svg)
+![Time and fill for five packing workflows on four layouts. xatlas with NumPy finished first on three layouts. Blender won on HighRoof. UVKeel led on fill on three layouts.](docs/benchmarks.svg)
 
-[Archive, exact values and settings](docs/measurements.md#packing-a-fixed-layout) · Rust 0.1.0 (ABI 2) and UVPackmaster3 3.4.4 on Windows x64, Ryzen 5 5600X and RTX 3070. Each median covers five runs with a five-second search setting. All 60 saved layouts passed the same 4 px clearance test. The first three layouts use the same sewing machine. These timings predate UVKeel 1.0.
+Python **xatlas + NumPy** packed the first three layouts fastest, in 0.96–1.47 s including shape correction. Blender’s built-in **Pack Islands** was fastest on HighRoof at 0.66 s with 33.68% fill. UVKeel filled 65.42% there in 5.03 s.
 
-[Unwrapping at 66°](docs/measurements.md#unwrapping-the-sewing-machine) gave 611 islands and 1.0086 mean stretch for Rust versus 1,332 and 1.1210 for Blender 5.3.1 Smart UV. Blender finished its operator in 107.9 ms, including layout. Rust took 154.2 ms for unwrapping alone. Stretch closer to 1 is better.
+\* One UVPackmaster3 CPU result on HighRoof missed the 4 px minimum. Time includes all three trials. Fill uses passing trials. UVKeel and UVPackmaster3 had a five-second search setting. Blender and xatlas ran to completion. [Methods and all trials](docs/measurements.md#development-repacking) · Windows x64, Ryzen 5 5600X, RTX 3070.
+
+### Unwrapping
+
+[The same 23,905 triangles](docs/measurements.md#development-unwrapping) took **79.5 ms** in UVKeel, **106.2 ms** in Blender Smart UV Project and **1,260.2 ms** in Python xatlas. Mean stretch was 1.0085, 1.1210 and 1.0392 respectively. Closer to 1 is better. UVKeel packs separately. The other two timings include placement.
 
 ## Limits
 
